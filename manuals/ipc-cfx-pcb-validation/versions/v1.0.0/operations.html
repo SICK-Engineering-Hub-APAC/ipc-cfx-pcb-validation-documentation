@@ -47,6 +47,14 @@
           </p>
 
           <h2 id="signals">1. Signals and devices</h2>
+          <p class="small">
+            The Monitoring page shows three status cards only: <strong>Conveyor
+            Operation Status</strong>, <strong>IPC-CFX Status</strong> and
+            <strong>Validation Result</strong>. The other inputs and devices
+            listed below do not have separate status cards. Some are described
+            in card details or transaction history; others, such as the Fail
+            Output, drive external equipment.
+          </p>
           <div class="table-wrap">
             <table class="table">
               <thead>
@@ -69,7 +77,7 @@
                   <td><strong>Conveyor Control Output</strong></td>
                   <td>Digital output (to PLC)</td>
                   <td><span class="signal high">HIGH</span> = release the passed PCB.<br /><span class="signal low">LOW</span> = hold the PCB.</td>
-                  <td>Shown as <strong>Running</strong> / <strong>Stopped</strong> on the Monitoring page.</td>
+                  <td>Drives the <strong>Conveyor Operation Status</strong> card, shown as <strong>Running</strong> / <strong>Stopped</strong> on the Monitoring page.</td>
                 </tr>
                 <tr>
                   <td><strong>Fail Output</strong></td>
