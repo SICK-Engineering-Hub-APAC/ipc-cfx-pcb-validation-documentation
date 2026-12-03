@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Reference &amp; Glossary" />
+    <title>Reference &amp; Glossary — IPC-CFX PCB Validation</title>
+    <link rel="icon" type="image/png" href="assets/images/sick-s-logo.png" />
+    <link rel="stylesheet" href="assets/css/manual.css" />
+  </head>
+  <body data-page="reference.html">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="assets/images/sick-logo-transparent.png" alt="SICK" />
+          <h1>IPC-CFX PCB Validation</h1>
+          <p>
+            End-User Manual · v1.0.0<br />Supported system · v1.0.0<br />SICK
+          </p>
+        </div>
+        <nav class="nav">
+          <div class="nav-group">Start here</div>
+          <a href="index.html" data-current="index.html">Overview &amp; Quick Start</a>
+          <div class="nav-group">Operate the system</div>
+          <a href="operations.html" data-current="operations.html">How PCB Validation Works</a>
+          <a href="scenarios.html" data-current="scenarios.html">PCB Processing Scenarios</a>
+          <a href="monitoring.html" data-current="monitoring.html">Monitoring Page</a>
+          <a href="historian.html" data-current="historian.html">Validation Historian</a>
+          <div class="nav-group">Configure the system</div>
+          <a href="configuration.html" data-current="configuration.html">Configuration Page</a>
+          <div class="nav-group">Support</div>
+          <a href="troubleshooting.html" data-current="troubleshooting.html">Troubleshooting</a>
+          <a href="reference.html" data-current="reference.html">Reference &amp; Glossary</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button id="mobileMenu" class="mobile-menu">☰ Menu</button>
+          <div class="title">Reference &amp; Glossary</div>
+        </header>
+        <article class="content">
+          <h1>Reference &amp; Glossary</h1>
+          <p class="lead">Compact reference tables for daily use and commissioning.</p>
+
+          <h2 id="system">1. System facts</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <tbody>
+                <tr><td>System</td><td>IPC-CFX PCB Validation v1.0.0 (SICK)</td></tr>
+                <tr><td>Hardware</td><td>SICK TDC-E</td></tr>
+                <tr><td>Services</td><td>NodeRED service (web pages, logic, I/O, barcode, historian) and IPC-CFX service (MES communication)</td></tr>
+                <tr><td>Web interface</td><td><code>http://&lt;TDC-E-IP&gt;:1880/dashboard/…</code> – pages <code>monitor</code>, <code>historian</code>, <code>config</code></td></tr>
+                <tr><td>CSV export</td><td><code>http://&lt;TDC-E-IP&gt;:1880/ipc-cfx/historian.csv</code></td></tr>
+                <tr><td>MES protocol</td><td>IPC-CFX (IPC-2591) <code>ValidateUnitsRequest</code> / <code>ValidateUnitsResponse</code>, request/response over plain AMQP 1.0 (no TLS, no login)</td></tr>
+                <tr><td>Barcode reader</td><td>TCP, TDC-E is client, one code per read</td></tr>
+                <tr><td>Digital I/O</td><td>2 inputs (PCB Presence, Conveyor Control Input), 2 outputs (Conveyor Control Output, Fail Output), active HIGH</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="status">2. Status values at a glance</h2>
+          <div class="grid2">
+            <div class="table-wrap">
+              <table class="table compact">
+                <thead><tr><th>Conveyor Operation Status</th><th>Meaning</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="status good">Running</span></td><td>Release output HIGH</td></tr>
+                  <tr><td><span class="status good">Stopped</span></td><td>Release output LOW (normal)</td></tr>
+                  <tr><td><span class="status bad">Stopped</span></td><td>Output pin not configured</td></tr>
+                  <tr><td><span class="status neutral">Unknown</span></td><td>Not evaluated yet</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table class="table compact">
+                <thead><tr><th>IPC-CFX Status</th><th>Meaning</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="status good">Ready</span></td><td>Configured and idle</td></tr>
+                  <tr><td><span class="status good">Busy</span></td><td>Request in progress</td></tr>
+                  <tr><td><span class="status bad">Unconfigured</span></td><td>Missing/invalid config or service unreachable</td></tr>
+                  <tr><td><span class="status bad">Unavailable</span></td><td>Internal credentials rejected</td></tr>
+                  <tr><td><span class="status bad">Connecting</span></td><td>Refresh after save</td></tr>
+                  <tr><td><span class="status bad">Error</span></td><td>Refresh after save failed</td></tr>
+                  <tr><td><span class="status neutral">Unknown</span></td><td>No status yet</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table class="table compact">
+                <thead><tr><th>Validation Result</th><th>Fail Output</th><th>Release</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="status good">Pending</span></td><td>LOW</td><td>No</td></tr>
+                  <tr><td><span class="status good">Passed</span></td><td>LOW</td><td>Yes, when downstream ready</td></tr>
+                  <tr><td><span class="status bad">Failed</span> / <span class="status bad">Requestfailed</span></td><td>HIGH</td><td>No</td></tr>
+                  <tr><td><span class="status bad">Timeout</span></td><td>HIGH</td><td>No</td></tr>
+                  <tr><td><span class="status bad">Invalidated</span></td><td>LOW / HIGH*</td><td>No</td></tr>
+                  <tr><td><span class="status bad">Error</span></td><td>LOW</td><td>No</td></tr>
+                  <tr><td><span class="status bad">Held</span></td><td>LOW</td><td>No</td></tr>
+                  <tr><td><span class="status neutral">No result</span></td><td>startup state</td><td>No</td></tr>
+                </tbody>
+              </table>
+              <p class="small" style="padding: 0 12px">* HIGH when the barcode changed or the presence input failed.</p>
+            </div>
+            <div class="table-wrap">
+              <table class="table compact">
+                <thead><tr><th>CFX Status (per transaction)</th><th>Meaning</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="status good">Success</span></td><td>MES response received</td></tr>
+                  <tr><td><span class="status good">Sent</span></td><td>Sent, no response recorded</td></tr>
+                  <tr><td><span class="status bad">Timeout</span></td><td>No response in time</td></tr>
+                  <tr><td><span class="status bad">Not Sent</span></td><td>Held / transport failure</td></tr>
+                  <tr><td><span class="status bad">Error</span></td><td>Incomplete response</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h2 id="defaults">3. Default settings</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Section</th><th>Setting</th><th>Default</th><th>Range</th></tr></thead>
+              <tbody>
+                <tr><td rowspan="8">Barcode reader TCP</td><td>Reader host</td><td>empty</td><td>–</td></tr>
+                <tr><td>Reader port</td><td>0</td><td>0–65535</td></tr>
+                <tr><td>Message framing</td><td>LF</td><td>None, LF, CR, CRLF, STX/ETX, Custom</td></tr>
+                <tr><td>Custom delimiter</td><td><code>\n</code></td><td>text, escapes \n \r \t \0</td></tr>
+                <tr><td>Reconnect interval</td><td>5000 ms</td><td>100–600000</td></tr>
+                <tr><td>Duplicate debounce</td><td>300 ms</td><td>0–600000</td></tr>
+                <tr><td>Pending scan timeout</td><td>30000 ms</td><td>1000–600000</td></tr>
+                <tr><td>No read value</td><td>NoRead</td><td>text</td></tr>
+                <tr><td rowspan="11">IPC-CFX / CM AMQP 1.0</td><td>CFX endpoint host</td><td>empty</td><td>required</td></tr>
+                <tr><td>CFX endpoint port</td><td>0</td><td>1–65535 required</td></tr>
+                <tr><td>Source network handle</td><td>empty</td><td>required</td></tr>
+                <tr><td>Target network handle</td><td>empty</td><td>required</td></tr>
+                <tr><td>Hermes identifier</td><td>null</td><td>optional text</td></tr>
+                <tr><td>Lane</td><td>null</td><td>optional integer</td></tr>
+                <tr><td>Units JSON</td><td><code>[]</code></td><td>JSON array</td></tr>
+                <tr><td>CFX codec</td><td>Raw</td><td>Raw, GZIP</td></tr>
+                <tr><td>Request/reply timeout</td><td>10000 ms</td><td>100–600000</td></tr>
+                <tr><td>Validation timeout</td><td>15000 ms</td><td>100–600000</td></tr>
+                <tr><td>Retry interval</td><td>5000 ms</td><td>reserved</td></tr>
+                <tr><td rowspan="9">I/O mapping</td><td>Presence input pin</td><td>empty</td><td>discovered input pins</td></tr>
+                <tr><td>Presence stream reconnect</td><td>250 ms</td><td>50–60000</td></tr>
+                <tr><td>Conveyor control input pin</td><td>empty</td><td>discovered input pins</td></tr>
+                <tr><td>Conveyor stream reconnect</td><td>250 ms</td><td>50–60000</td></tr>
+                <tr><td>Conveyor Control Output pin</td><td>Not used</td><td>discovered output pins</td></tr>
+                <tr><td>Fail output pin</td><td>Not used</td><td>discovered output pins</td></tr>
+                <tr><td>Startup safe output state</td><td>LOW</td><td>LOW, HIGH</td></tr>
+                <tr><td>Fail output signal mode</td><td>Keep state until next result</td><td>Keep state, Pulse</td></tr>
+                <tr><td>Pulse duration</td><td>100 ms</td><td>1–60000</td></tr>
+                <tr><td>Retention</td><td>Historian retention</td><td>7 days</td><td>1–3650</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="timers">4. Fixed timings and limits</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <tbody>
+                <tr><td>Monitoring page refresh</td><td>2 s</td></tr>
+                <tr><td>IPC-CFX service status poll</td><td>5 s</td></tr>
+                <tr><td>Effective validation watchdog</td><td>max(Validation timeout, Request/reply timeout + 5 s)</td></tr>
+                <tr><td>Historian retention cleanup</td><td>~10 s after start-up, then every hour</td></tr>
+                <tr><td>Transaction History on Monitoring</td><td>Latest 30 records</td></tr>
+                <tr><td>Historian table</td><td>Up to 200 newest matching records</td></tr>
+                <tr><td>Maximum barcode length</td><td>128 characters, printable ASCII, no spaces</td></tr>
+                <tr><td>Barcode buffer</td><td>1 code</td></tr>
+                <tr><td>Digital output write timeout</td><td>5 s</td></tr>
+                <tr><td>Parallel MES requests</td><td>1 (a second request is Held)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="request">5. Content of a validation request</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Field</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td>Message type</td><td><code>CFX.InformationSystem.UnitValidation.ValidateUnitsRequest</code></td></tr>
+                <tr><td>Source / Target</td><td>Source network handle / Target network handle</td></tr>
+                <tr><td>PrimaryIdentifier</td><td>Barcode</td></tr>
+                <tr><td>Validations</td><td><code>UnitRouteValidation</code>, <code>UnitStatusValidation</code> (fixed)</td></tr>
+                <tr><td>HermesIdentifier, Lane, Units</td><td>From the Configuration page (null / empty if not set)</td></tr>
+                <tr><td>Pass condition</td><td>Response <code>Result.Result = Success</code> and <code>PrimaryResult.Result = Passed</code>, identifier equal to the barcode, response from the target handle to the source handle</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="glossary">6. Glossary</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Term</th><th>Explanation</th></tr></thead>
+              <tbody>
+                <tr><td>AMQP 1.0</td><td>Messaging protocol used by IPC-CFX to transport messages between machines and the MES.</td></tr>
+                <tr><td>CFX / IPC-CFX</td><td>Connected Factory Exchange (IPC-2591), the electronics-industry standard for machine-to-MES messages.</td></tr>
+                <tr><td>CFX handle</td><td>Unique name of a CFX participant. <em>Source</em> = this station, <em>Target</em> = the MES endpoint.</td></tr>
+                <tr><td>Codec</td><td>Encoding of CFX messages: Raw (plain) or GZIP (compressed).</td></tr>
+                <tr><td>Conveyor Control Input / Output</td><td>Downstream-ready signal from the PLC / release signal to the PLC.</td></tr>
+                <tr><td>Debounce</td><td>Time in which a repeated identical scan is ignored.</td></tr>
+                <tr><td>Fail Output</td><td>Digital output signalling a failed, timed-out or unsafe validation.</td></tr>
+                <tr><td>HAL</td><td>Hardware abstraction layer of the TDC-E that provides the digital I/O pins.</td></tr>
+                <tr><td>Held</td><td>Transaction where the request could not be sent or the transport failed; the MES did not decide.</td></tr>
+                <tr><td>Historian</td><td>Stored list of finished validation transactions on the device.</td></tr>
+                <tr><td>Invalidated</td><td>Transaction cancelled for safety because the PCB or its barcode could no longer be trusted.</td></tr>
+                <tr><td>MES</td><td>Manufacturing Execution System that decides whether a unit may continue (route and status).</td></tr>
+                <tr><td>Node-RED</td><td>Flow-based runtime that hosts the NodeRED service and its dashboard pages.</td></tr>
+                <tr><td>Presence cycle</td><td>Period from PCB Presence HIGH to LOW; one PCB at the station. Every transaction is bound to one cycle.</td></tr>
+                <tr><td>PrimaryIdentifier</td><td>The barcode of the PCB in the CFX request.</td></tr>
+                <tr><td>TDC-E</td><td>SICK Telematic Data Collector – the edge device running both services.</td></tr>
+                <tr><td>Transaction</td><td>One validation attempt for one barcode, with a unique transaction ID.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <footer class="footer">
+            <strong>IPC-CFX PCB Validation</strong> · System v1.0.0 · End-User Manual v1.0.0 · SICK.
+          </footer>
+        </article>
+      </main>
+    </div>
+    <script src="assets/js/manual.js"></script>
+  </body>
+</html>

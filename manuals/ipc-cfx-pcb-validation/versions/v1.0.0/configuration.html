@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Configuration Page" />
+    <title>Configuration Page — IPC-CFX PCB Validation</title>
+    <link rel="icon" type="image/png" href="assets/images/sick-s-logo.png" />
+    <link rel="stylesheet" href="assets/css/manual.css" />
+  </head>
+  <body data-page="configuration.html">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="assets/images/sick-logo-transparent.png" alt="SICK" />
+          <h1>IPC-CFX PCB Validation</h1>
+          <p>
+            End-User Manual · v1.0.0<br />Supported system · v1.0.0<br />SICK
+          </p>
+        </div>
+        <nav class="nav">
+          <div class="nav-group">Start here</div>
+          <a href="index.html" data-current="index.html">Overview &amp; Quick Start</a>
+          <div class="nav-group">Operate the system</div>
+          <a href="operations.html" data-current="operations.html">How PCB Validation Works</a>
+          <a href="scenarios.html" data-current="scenarios.html">PCB Processing Scenarios</a>
+          <a href="monitoring.html" data-current="monitoring.html">Monitoring Page</a>
+          <a href="historian.html" data-current="historian.html">Validation Historian</a>
+          <div class="nav-group">Configure the system</div>
+          <a href="configuration.html" data-current="configuration.html">Configuration Page</a>
+          <div class="nav-group">Support</div>
+          <a href="troubleshooting.html" data-current="troubleshooting.html">Troubleshooting</a>
+          <a href="reference.html" data-current="reference.html">Reference &amp; Glossary</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button id="mobileMenu" class="mobile-menu">☰ Menu</button>
+          <div class="title">Configuration Page</div>
+        </header>
+        <article class="content">
+          <h1>Configuration Page</h1>
+          <p class="lead">
+            All runtime settings are made on one page: barcode reader, MES /
+            IPC-CFX endpoint, I/O mapping and historian retention. Saved values
+            are active immediately for both services.
+          </p>
+          <div class="toc-mini">
+            <strong>On this page:</strong>
+            <a href="#login">1. Log in</a> ·
+            <a href="#barcode">2. Barcode reader TCP</a> ·
+            <a href="#cfx">3. IPC-CFX / CM AMQP 1.0</a> ·
+            <a href="#io">4. I/O mapping</a> ·
+            <a href="#retention">5. Retention</a> ·
+            <a href="#save">6. Save</a> ·
+            <a href="#json">7. Masked JSON</a> ·
+            <a href="#notes">8. Good to know</a>
+          </div>
+
+          <h2 id="login">1. Open the page and log in</h2>
+          <ol class="steps">
+            <li>Open <code>http://&lt;TDC-E-IP&gt;:1880/dashboard/config</code> or click <strong>Open configuration</strong> on another page.</li>
+            <li>Enter the configuration <strong>Username</strong> and <strong>Password</strong> (default <code>admin</code> / <code>Welcome1</code>) and click <strong>Unlock configuration</strong>.</li>
+            <li>The page stays unlocked in this browser tab until you click <strong>Logout</strong> or close the browser.</li>
+          </ol>
+          <div class="figure-grid">
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/configuration-login.png" alt="Configuration Login form." /><figcaption>Configuration Login.</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/configuration-login-rejected.png" alt="Login rejected with message Invalid configuration username or password." /><figcaption>Wrong credentials: "Invalid configuration username or password."</figcaption></figure>
+          </div>
+          <p>After login the header offers <strong>Open monitoring</strong>, <strong>View masked JSON</strong> and <strong>Logout</strong>.</p>
+          <figure class="figure">
+            <img loading="lazy" src="assets/screenshots/configuration-populated.png" alt="Complete Configuration page with Barcode reader TCP, IPC-CFX / CM AMQP 1.0, I/O mapping and Retention sections." />
+            <figcaption>Configuration page after login with all four sections.</figcaption>
+          </figure>
+
+          <h2 id="barcode">2. Barcode reader TCP</h2>
+          <p>
+            The TDC-E connects to the barcode reader as a <strong>TCP client</strong>.
+            The reader must therefore be configured as a TCP server that sends
+            one code per read.
+          </p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Setting</th><th>Meaning</th><th>Default</th><th>Allowed / advice</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Reader host</strong></td><td>IP address or host name of the barcode reader.</td><td>empty</td><td>Required. Empty = no reader connection.</td></tr>
+                <tr><td><strong>Reader port</strong></td><td>TCP port on which the reader sends its codes.</td><td>0</td><td>1–65535. 0 = not configured.</td></tr>
+                <tr><td><strong>Message framing</strong></td><td>How one code is separated from the next in the data stream.</td><td>LF (\n)</td><td>
+                  <strong>None</strong> – every received TCP packet is one code ·
+                  <strong>LF</strong> / <strong>CR</strong> / <strong>CRLF</strong> – code ends with line feed, carriage return or both ·
+                  <strong>STX/ETX</strong> – code is enclosed by control characters 0x02 and 0x03 ·
+                  <strong>Custom delimiter</strong> – your own end text. Must match the reader's output format.
+                </td></tr>
+                <tr><td><strong>Custom delimiter</strong></td><td>End text of each code. Shown only with <em>Custom delimiter</em>.</td><td><code>\n</code></td><td>Escape sequences <code>\n</code>, <code>\r</code>, <code>\t</code>, <code>\0</code> are supported, e.g. <code>;</code> or <code>\r\n</code>.</td></tr>
+                <tr><td><strong>Reconnect interval (ms)</strong></td><td>Waiting time before reconnecting after the reader connection fails or closes.</td><td>5000</td><td>100–600000.</td></tr>
+                <tr><td><strong>Duplicate debounce (ms)</strong></td><td>The same code read again within this time after it was accepted is ignored.</td><td>300</td><td>0–600000. 0 disables the check.</td></tr>
+                <tr><td><strong>Pending scan timeout (ms)</strong></td><td>How long a barcode that cannot be validated yet stays in the buffer (see <a href="scenarios.html#scans">buffered scans</a>).</td><td>30000</td><td>1000–600000. Must cover the time from reading to PCB arrival.</td></tr>
+                <tr><td><strong>No read value</strong></td><td>Text the reader sends when it could not read a code. Such messages are ignored.</td><td><code>NoRead</code></td><td>Enter the reader's exact text. A blank field is saved as <code>NoRead</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figure class="figure">
+            <img loading="lazy" src="assets/screenshots/configuration-custom-framing-pulse.png" alt="Barcode reader section with Custom delimiter selected and I/O mapping with Pulse mode." />
+            <figcaption>Custom delimiter <code>;</code> selected (extra field appears) and Fail Output in pulse mode with Pulse duration.</figcaption>
+          </figure>
+
+          <h2 id="cfx">3. IPC-CFX / CM AMQP 1.0</h2>
+          <p>
+            These values come from the MES / CFX team. The connection uses plain
+            <code>amqp://host:port</code> without TLS and without user name or
+            password; the MES endpoint must accept such connections.
+          </p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Setting</th><th>Meaning</th><th>Default</th><th>Allowed / advice</th></tr></thead>
+              <tbody>
+                <tr><td><strong>CFX endpoint host</strong></td><td>Host name or IP of the MES CFX (AMQP 1.0) endpoint.</td><td>empty</td><td>Required.</td></tr>
+                <tr><td><strong>CFX endpoint port</strong></td><td>Port of that endpoint.</td><td>0</td><td>Required, 1–65535 (as provided by the MES team).</td></tr>
+                <tr><td><strong>Source network handle</strong></td><td>CFX handle that identifies <em>this station</em>. Sent as message source; the MES must answer to this handle.</td><td>empty</td><td>Required. Exactly as registered in the MES.</td></tr>
+                <tr><td><strong>Target network handle</strong></td><td>CFX handle of the <em>MES endpoint</em>. Sent as message target; answers from any other handle are rejected.</td><td>empty</td><td>Required. Exactly as provided by the MES team.</td></tr>
+                <tr><td><strong>Hermes identifier</strong></td><td>Optional IPC-HERMES-9852 board identifier sent with every request.</td><td>empty (null)</td><td>Fill only if the MES requires it.</td></tr>
+                <tr><td><strong>Lane</strong></td><td>Optional lane number sent with every request.</td><td>empty (null)</td><td>Whole number ≥ 0, only if the MES requires it.</td></tr>
+                <tr><td><strong>Units JSON</strong></td><td>Optional list of unit (panel position) entries sent with every request.</td><td><code>[]</code></td><td>A JSON array. Entries can be text (a unit identifier) or objects such as <code>{"UnitIdentifier":"U1","PositionNumber":1}</code>. Invalid JSON is ignored and the previous value is kept.</td></tr>
+                <tr><td><strong>CFX codec</strong></td><td>Encoding of CFX messages.</td><td>Raw</td><td><strong>Raw</strong> or <strong>GZIP</strong>. Must match the MES; use GZIP only if the MES confirms it.</td></tr>
+                <tr><td><strong>Request/reply timeout (ms)</strong></td><td>How long the IPC-CFX service waits for the MES answer.</td><td>10000</td><td>100–600000.</td></tr>
+                <tr><td><strong>Validation timeout (ms)</strong></td><td>Outer safety timer of the NodeRED service. The effective value is the larger of this value and request/reply timeout + 5000 ms.</td><td>15000</td><td>100–600000. Keep it higher than the request/reply timeout, e.g. 15000–20000 with 10000.</td></tr>
+                <tr><td><strong>Retry interval (ms)</strong></td><td>Reserved. Version 1.0.0 does not resend requests automatically.</td><td>5000</td><td>Leave at default.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small">Every request always asks for <code>UnitRouteValidation</code> and <code>UnitStatusValidation</code> with the barcode as <code>PrimaryIdentifier</code>.</p>
+
+          <h2 id="io">4. I/O mapping</h2>
+          <p>
+            The pin lists are read from the TDC-E digital I/O (HAL) and only
+            contain pins that exist on this device, e.g. <code>DI1</code>,
+            <code>DO1</code>. If the list shows "No HAL input pins discovered
+            yet", see <a href="troubleshooting.html#io">troubleshooting</a>.
+          </p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Setting</th><th>Meaning</th><th>Default</th><th>Allowed / advice</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Presence input pin</strong></td><td>Input of the PCB presence sensor. HIGH = PCB present.</td><td>empty</td><td>Required. Without it no PCB is validated.</td></tr>
+                <tr><td><strong>Presence stream reconnect (ms)</strong></td><td>Interval for re-reading the presence input in addition to change events, and base delay for reconnecting the I/O stream after an error (minimum 500 ms).</td><td>250</td><td>50–60000. Keep the default unless advised otherwise.</td></tr>
+                <tr><td><strong>Conveyor control input pin</strong></td><td>Input from the PLC / downstream conveyor. HIGH = downstream ready to accept a PCB.</td><td>empty</td><td>Required to release passed PCBs.</td></tr>
+                <tr><td><strong>Conveyor stream reconnect (ms)</strong></td><td>Same as above, for the conveyor control input.</td><td>250</td><td>50–60000.</td></tr>
+                <tr><td><strong>Conveyor Control Output pin</strong></td><td>Output to the PLC. HIGH = release the passed PCB.</td><td>Not used</td><td>Required for release. "Not used" shows a red <em>Stopped</em> on Monitoring.</td></tr>
+                <tr><td><strong>Fail output pin</strong></td><td>Output HIGH on Failed, Timeout and presence faults.</td><td>Not used</td><td>Recommended.</td></tr>
+                <tr><td><strong>Startup safe output state</strong></td><td>Fail Output level after start-up, after saving the configuration and after an I/O stream reconnect.</td><td>LOW</td><td>LOW or HIGH. HIGH makes the PLC treat the station as "not OK" until the first request.</td></tr>
+                <tr><td><strong>Fail output signal mode</strong></td><td><strong>Keep state until next result</strong>: Fail Output stays HIGH until the next request. <strong>Pulse then auto-reset to LOW</strong>: HIGH for the pulse duration only.</td><td>Keep state</td><td>Choose what the PLC or lamp expects.</td></tr>
+                <tr><td><strong>Pulse duration (ms)</strong></td><td>Length of the fail pulse. Shown only in pulse mode.</td><td>100</td><td>1–60000. Must be longer than the PLC scan time.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="retention">5. Retention</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Field</th><th>Meaning</th><th>Default</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Historian retention (days)</strong></td><td>Records older than this are deleted automatically (checked every hour). 1–3650.</td><td>7</td></tr>
+                <tr><td>Config file</td><td>Read-only: storage location of the configuration on the device.</td><td>–</td></tr>
+                <tr><td>Historian file</td><td>Read-only: storage location of the validation records on the device.</td><td>–</td></tr>
+                <tr><td>Last updated</td><td>Read-only: time of the last save (ISO 8601).</td><td>–</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="save">6. Save the configuration</h2>
+          <ol class="steps">
+            <li>Make sure no PCB is being processed (saving restarts input monitoring and cancels a waiting release).</li>
+            <li>Click <strong>Save configuration</strong> at the bottom of the page.</li>
+            <li>The banner "Configuration saved. The new values are active for the flow." confirms the save.</li>
+            <li>Open the Monitoring page: IPC-CFX Status shows <em>Connecting</em> briefly and then the new state (normally <em>Ready</em>).</li>
+          </ol>
+          <figure class="figure">
+            <img loading="lazy" src="assets/screenshots/configuration-saved.png" alt="Configuration page with success banner after saving." />
+            <figcaption>Successful save. The small "App is offline ready" pop-up is a browser notice of the dashboard and can be closed.</figcaption>
+          </figure>
+          <p>
+            If saving fails, a red banner "Unable to persist configuration: …"
+            appears and the previous configuration remains active. Contact the
+            system integrator.
+          </p>
+
+          <h2 id="json">7. View masked JSON</h2>
+          <p>
+            <strong>View masked JSON</strong> opens the active configuration as
+            read-only JSON in a new browser tab. Use it to check values or to
+            send them to support. Secrets are masked. The <code>tdce</code>
+            block is not used by this version and can be ignored.
+          </p>
+          <figure class="figure focus">
+            <img loading="lazy" src="assets/screenshots/configuration-masked-json.png" alt="Masked configuration JSON in the browser." />
+            <figcaption>Masked configuration JSON.</figcaption>
+          </figure>
+
+          <h2 id="notes">8. Good to know</h2>
+          <div class="callout warn">
+            <strong>Behaviour of empty and invalid fields in v1.0.0</strong>
+            <ul>
+              <li>An emptied field (host, port, handles, timeouts, pins) keeps its <em>previous</em> value when saved.</li>
+              <li>Once set, <strong>Hermes identifier</strong>, <strong>Lane</strong>, <strong>Conveyor Control Output pin</strong> and <strong>Fail output pin</strong> cannot be reset to empty / "Not used" from this page. Ask the system integrator if this is needed.</li>
+              <li>To clear <strong>Units JSON</strong>, enter <code>[]</code>.</li>
+              <li>A number outside its allowed range is replaced by the default value. Check the saved values after each save.</li>
+            </ul>
+          </div>
+          <div class="callout">
+            <strong>Credentials</strong>The configuration login is a simple lock
+            of this page in the browser. It is different from the Node-RED editor
+            login and from the internal credentials between the two services.
+            Changing these is an integration task.
+          </div>
+
+          <footer class="footer">
+            <strong>IPC-CFX PCB Validation</strong> · System v1.0.0 · End-User Manual v1.0.0 · SICK.
+          </footer>
+        </article>
+      </main>
+    </div>
+    <script src="assets/js/manual.js"></script>
+  </body>
+</html>

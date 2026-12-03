@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Validation Historian" />
+    <title>Validation Historian — IPC-CFX PCB Validation</title>
+    <link rel="icon" type="image/png" href="assets/images/sick-s-logo.png" />
+    <link rel="stylesheet" href="assets/css/manual.css" />
+  </head>
+  <body data-page="historian.html">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="assets/images/sick-logo-transparent.png" alt="SICK" />
+          <h1>IPC-CFX PCB Validation</h1>
+          <p>
+            End-User Manual · v1.0.0<br />Supported system · v1.0.0<br />SICK
+          </p>
+        </div>
+        <nav class="nav">
+          <div class="nav-group">Start here</div>
+          <a href="index.html" data-current="index.html">Overview &amp; Quick Start</a>
+          <div class="nav-group">Operate the system</div>
+          <a href="operations.html" data-current="operations.html">How PCB Validation Works</a>
+          <a href="scenarios.html" data-current="scenarios.html">PCB Processing Scenarios</a>
+          <a href="monitoring.html" data-current="monitoring.html">Monitoring Page</a>
+          <a href="historian.html" data-current="historian.html">Validation Historian</a>
+          <div class="nav-group">Configure the system</div>
+          <a href="configuration.html" data-current="configuration.html">Configuration Page</a>
+          <div class="nav-group">Support</div>
+          <a href="troubleshooting.html" data-current="troubleshooting.html">Troubleshooting</a>
+          <a href="reference.html" data-current="reference.html">Reference &amp; Glossary</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button id="mobileMenu" class="mobile-menu">☰ Menu</button>
+          <div class="title">Validation Historian</div>
+        </header>
+        <article class="content">
+          <h1>Validation Historian</h1>
+          <p class="lead">
+            Every finished transaction is stored on the TDC-E. The Historian
+            page lets you search these records by time and result, and clear
+            them. No login is required.
+          </p>
+          <p>Address: <code>http://&lt;TDC-E-IP&gt;:1880/dashboard/historian</code></p>
+          <figure class="figure">
+            <img loading="lazy" src="assets/screenshots/historian-all-records.png" alt="Validation Historian with filters and a table of seven records." />
+            <figcaption>Validation Historian showing all stored records.</figcaption>
+          </figure>
+
+          <h2 id="filter">1. Search records</h2>
+          <ol class="steps">
+            <li>Optional: choose a <strong>From</strong> and/or <strong>To</strong> date and time (entered in your PC's local time).</li>
+            <li>Optional: choose a <strong>Result</strong>: All, Passed, Failed, Pending, Timeout, Invalidated, Error or Held.</li>
+            <li>Click <strong>Apply filters</strong>. <strong>Reset</strong> clears all filters and shows everything again.</li>
+            <li>Read the summary line: "Showing <em>shown</em> of <em>matched</em> matched records (<em>total</em> total stored)".</li>
+          </ol>
+          <div class="callout">
+            <strong>Refresh and limits</strong>The page does not refresh by
+            itself. Click <strong>Apply filters</strong> to load records that
+            were added since the page was opened. At most the 200 newest matching
+            records are listed; narrow the time range to see older ones.
+          </div>
+          <div class="figure-grid">
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/historian-filter-passed.png" alt="Historian filtered by Passed." /><figcaption>Result filter "Passed".</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/historian-filter-failed.png" alt="Historian filtered by Failed." /><figcaption>Result filter "Failed".</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/historian-date-range.png" alt="Historian filtered by a date range." /><figcaption>From/To time range: 2 of 7 records match.</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/historian-no-matching-records.png" alt="Historian with no matching records." /><figcaption>No record matches the combination of time range and "Held".</figcaption></figure>
+          </div>
+
+          <h2 id="columns">2. Table columns</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Column</th><th>Content</th></tr></thead>
+              <tbody>
+                <tr><td>Timestamp</td><td>Time the transaction finished (completed, invalidated or held), as <code>yyyy-mm-dd hh:mm:ss.sss</code> in the device time zone. Newest first.</td></tr>
+                <tr><td>Code</td><td>The barcode (PrimaryIdentifier).</td></tr>
+                <tr><td>Result</td><td>Result text from the MES (<code>Passed</code>, <code>Failed</code>, <code>RequestFailed</code>), <code>Error</code> for an incomplete answer, or <code>-</code> when there was no MES result.</td></tr>
+                <tr><td>Status</td><td>Final state of the transaction (see below). The Result filter works on this column.</td></tr>
+                <tr><td>Message</td><td>MES message or technical message, or <code>-</code>.</td></tr>
+                <tr><td>Transaction ID</td><td>Unique ID of the attempt.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td><span class="status good">passed</span></td><td>MES accepted the PCB.</td></tr>
+                <tr><td><span class="status bad">failed</span></td><td>MES rejected the PCB or could not execute the request (Result <code>RequestFailed</code>).</td></tr>
+                <tr><td><span class="status bad">timeout</span></td><td>No MES answer in time.</td></tr>
+                <tr><td><span class="status bad">invalidated</span></td><td>Cancelled for safety (PCB removed, barcode changed, presence fault).</td></tr>
+                <tr><td><span class="status bad">error</span></td><td>MES answer incomplete.</td></tr>
+                <tr><td><span class="status bad">held</span></td><td>Request not sent or transport failure.</td></tr>
+                <tr><td><span class="status neutral">pending</span></td><td>Request still open. Records are normally written only when a transaction has finished, so this filter usually returns nothing.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="figure-grid">
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/historian-filter-timeout.png" alt="Historian filtered by Timeout." /><figcaption>Filter "Timeout".</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/historian-filter-invalidated.png" alt="Historian filtered by Invalidated." /><figcaption>Filter "Invalidated".</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/historian-filter-error.png" alt="Historian filtered by Error." /><figcaption>Filter "Error".</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/historian-filter-held.png" alt="Historian filtered by Held." /><figcaption>Filter "Held".</figcaption></figure>
+          </div>
+          <p class="small">The demonstration screenshots also contain a "pending" record. On a real system, pending transactions are visible on the Monitoring page only.</p>
+
+          <h2 id="export">3. Export to CSV</h2>
+          <p>
+            Open <code>http://&lt;TDC-E-IP&gt;:1880/ipc-cfx/historian.csv</code>
+            in the browser. A CSV file with <strong>all</strong> stored records
+            (filters are not applied), newest first, is downloaded. The file name
+            contains the export time.
+          </p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>CSV columns</th><th>Content</th></tr></thead>
+              <tbody>
+                <tr><td><code>timestamp</code>, <code>transactionId</code>, <code>primaryIdentifier</code>, <code>status</code>, <code>result</code></td><td>As in the table above.</td></tr>
+                <tr><td><code>validationResult</code>, <code>requestResult</code></td><td>MES primary result and MES request result.</td></tr>
+                <tr><td><code>message</code>, <code>validationMessage</code>, <code>requestMessage</code></td><td>Messages from the MES or the system.</td></tr>
+                <tr><td><code>createdAt</code>, <code>requestSentAt</code>, <code>receivedAt</code>, <code>completedAt</code>, <code>invalidatedAt</code>, <code>heldAt</code></td><td>Time stamps of each step, in UTC (ISO 8601, ending with <code>Z</code>).</td></tr>
+                <tr><td><code>invalidationReason</code>, <code>holdReason</code></td><td>Technical reason codes, e.g. <code>pcb_removed</code>, <code>presence_io_error</code>, <code>cfx_sdk_service_busy</code>, <code>cfx_sdk_service_not_configured</code>, <code>transport_service_request_failed</code>, <code>cfx_request_timeout</code>.</td></tr>
+                <tr><td><code>source</code></td><td>Origin of the code (<code>barcode-reader-tcp</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="clear">4. Clear all records</h2>
+          <ol class="steps">
+            <li>Export the CSV first if the data may be needed later.</li>
+            <li>Click <strong>Clear all records</strong> and confirm the browser dialog "This will permanently delete all stored validation records. Continue?".</li>
+            <li>The banner "Validation historian storage cleared." appears. The Transaction History on the Monitoring page is emptied as well.</li>
+          </ol>
+          <figure class="figure">
+            <img loading="lazy" src="assets/screenshots/historian-records-cleared.png" alt="Historian after clearing all records." />
+            <figcaption>After clearing: 0 total stored records.</figcaption>
+          </figure>
+          <div class="callout danger">
+            <strong>Permanent and not protected by login</strong>Clearing cannot
+            be undone and is available to anybody who can open the Historian
+            page. Agree on who may use it.
+          </div>
+
+          <h2 id="retention">5. Automatic retention</h2>
+          <p>
+            Records older than <strong>Historian retention (days)</strong>
+            (Configuration page, default 7 days) are deleted automatically. The
+            check runs shortly after start-up and then every hour. Export the CSV
+            regularly if records must be kept longer.
+          </p>
+
+          <footer class="footer">
+            <strong>IPC-CFX PCB Validation</strong> · System v1.0.0 · End-User Manual v1.0.0 · SICK.
+          </footer>
+        </article>
+      </main>
+    </div>
+    <script src="assets/js/manual.js"></script>
+  </body>
+</html>

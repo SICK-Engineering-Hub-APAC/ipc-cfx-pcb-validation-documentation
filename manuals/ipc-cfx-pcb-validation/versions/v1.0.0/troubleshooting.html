@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Troubleshooting" />
+    <title>Troubleshooting — IPC-CFX PCB Validation</title>
+    <link rel="icon" type="image/png" href="assets/images/sick-s-logo.png" />
+    <link rel="stylesheet" href="assets/css/manual.css" />
+  </head>
+  <body data-page="troubleshooting.html">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="assets/images/sick-logo-transparent.png" alt="SICK" />
+          <h1>IPC-CFX PCB Validation</h1>
+          <p>
+            End-User Manual · v1.0.0<br />Supported system · v1.0.0<br />SICK
+          </p>
+        </div>
+        <nav class="nav">
+          <div class="nav-group">Start here</div>
+          <a href="index.html" data-current="index.html">Overview &amp; Quick Start</a>
+          <div class="nav-group">Operate the system</div>
+          <a href="operations.html" data-current="operations.html">How PCB Validation Works</a>
+          <a href="scenarios.html" data-current="scenarios.html">PCB Processing Scenarios</a>
+          <a href="monitoring.html" data-current="monitoring.html">Monitoring Page</a>
+          <a href="historian.html" data-current="historian.html">Validation Historian</a>
+          <div class="nav-group">Configure the system</div>
+          <a href="configuration.html" data-current="configuration.html">Configuration Page</a>
+          <div class="nav-group">Support</div>
+          <a href="troubleshooting.html" data-current="troubleshooting.html">Troubleshooting</a>
+          <a href="reference.html" data-current="reference.html">Reference &amp; Glossary</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button id="mobileMenu" class="mobile-menu">☰ Menu</button>
+          <div class="title">Troubleshooting</div>
+        </header>
+        <article class="content">
+          <h1>Troubleshooting</h1>
+          <p class="lead">
+            Start with the Monitoring page: the three status cards and the
+            remark of the latest transaction usually point to the cause. Then
+            use the tables below.
+          </p>
+
+          <h2 id="quick">1. Quick check</h2>
+          <ol class="steps">
+            <li><strong>IPC-CFX Status</strong> is <span class="status good">Ready</span> or <span class="status good">Busy</span>. If not, see <a href="#cfx">section 3</a>.</li>
+            <li><strong>Conveyor Operation Status</strong> is not red. If red, select the Conveyor Control Output pin.</li>
+            <li>With a PCB at the station, the conveyor detail line reads "PCB presence is HIGH…". If not, check the presence sensor (<a href="#io">section 5</a>).</li>
+            <li>After a scan, a new transaction appears. If not, check the barcode reader (<a href="#barcode">section 4</a>).</li>
+            <li>Read the <strong>Remark</strong> of the latest transaction and compare with <a href="monitoring.html#remarks">standard remarks</a>.</li>
+          </ol>
+          <figure class="figure">
+            <img loading="lazy" src="assets/screenshots/monitoring-first-start.png" alt="Monitoring page of a new installation: Stopped (red), Unconfigured, No result." />
+            <figcaption>Typical view of a new, not yet configured installation: output pin and IPC-CFX endpoint still missing.</figcaption>
+          </figure>
+
+          <h2 id="web">2. Web interface</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead>
+              <tbody>
+                <tr><td>Page cannot be opened.</td><td>Wrong IP/port, PC not in the device network, device off or NodeRED service not running.</td><td>Ping the TDC-E, check the address and port <code>1880</code>, power-cycle the device. Contact the integrator if it persists.</td></tr>
+                <tr><td>Page stays empty or keeps loading.</td><td>Browser lost the live connection.</td><td>Reload the page (<span class="kbd">F5</span>). Use a current Chrome, Edge or Firefox.</td></tr>
+                <tr><td>"App is offline ready" pop-up.</td><td>Informational notice of the dashboard.</td><td>Click <strong>Close</strong>. No action needed.</td></tr>
+                <tr><td>"Invalid configuration username or password."</td><td>Wrong credentials (case-sensitive).</td><td>Retry; ask the integrator for the site credentials.</td></tr>
+                <tr><td>Status cards show Unknown / No result after a restart.</td><td>Normal: card values are kept in memory only.</td><td>Wait for the next poll / PCB. History is kept.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="cfx">3. IPC-CFX and MES</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Unconfigured</strong> – "Missing plain amqp:// request network URI, source handle, or target handle."</td><td>Endpoint host, port, source or target handle not set.</td><td>Complete the IPC-CFX section and save.</td></tr>
+                <tr><td><strong>Unconfigured</strong> – "…must be plain anonymous amqp://host:port…" or "Configuration file … is invalid".</td><td>Stored configuration not accepted by the IPC-CFX service.</td><td>Re-enter and save the IPC-CFX values. If it persists, contact the integrator.</td></tr>
+                <tr><td><strong>Unconfigured</strong> – <code>connect ECONNREFUSED</code>, <code>ENOTFOUND</code>, socket hang-up or timeout.</td><td>IPC-CFX service not running or not reachable from the NodeRED service.</td><td>Power-cycle the device. If it persists, contact the integrator.</td></tr>
+                <tr><td><strong>Unconfigured</strong> – "IPC-CFX endpoint is not ready." although all values are set, or <strong>Unavailable</strong> (<code>unauthorized</code>, <code>service_auth_unconfigured</code>).</td><td>Internal credentials between the two services are missing or different.</td><td>Installation issue – contact the integrator.</td></tr>
+                <tr><td><strong>Connecting</strong> or <strong>Error</strong> stays longer than ~10 s after saving.</td><td>IPC-CFX service does not answer.</td><td>As for ECONNREFUSED above.</td></tr>
+                <tr><td><strong>Held</strong> with a connection error as remark; IPC-CFX Status detail "ConnectIoT AMQP request failed: …".</td><td>MES endpoint not reachable: wrong host/port, firewall, endpoint down, or endpoint requires TLS / user login (not supported).</td><td>Check host and port with the MES team, check network and firewall. Then rescan.</td></tr>
+                <tr><td><strong>Held</strong> with "ValidateUnitsResponse Source mismatch…"</td><td>Answer came from a different handle than <strong>Target network handle</strong>.</td><td>Correct the target handle.</td></tr>
+                <tr><td><strong>Held</strong> with "ValidateUnitsResponse Target mismatch…"</td><td>MES answered to a different handle than <strong>Source network handle</strong>.</td><td>Correct the source handle or the MES registration.</td></tr>
+                <tr><td><strong>Held</strong> with "…RequestID mismatch…", "…identifier does not match…" or "Expected ValidateUnitsResponse but received…"</td><td>MES answer does not belong to this request.</td><td>Report to the MES team with the transaction ID.</td></tr>
+                <tr><td><strong>Held</strong> – "IPC-CFX service was busy; the request was not sent."</td><td>A second PCB was scanned while a request was still running.</td><td>Rescan. If frequent, check MES response time.</td></tr>
+                <tr><td>Frequent <strong>Timeout</strong>.</td><td>MES slow or not answering; codec mismatch (Raw vs GZIP); wrong target handle.</td><td>Confirm codec and handles with the MES team. Increase <strong>Request/reply timeout</strong> only if the MES is known to be slow.</td></tr>
+                <tr><td><strong>Requestfailed</strong>.</td><td>MES could not execute the request (e.g. unknown unit, MES error).</td><td>Check the remark and MES records for this barcode.</td></tr>
+                <tr><td><strong>Failed</strong>.</td><td>MES decision: route or status of this unit not OK.</td><td>Follow the reject procedure; the MES remark tells why.</td></tr>
+                <tr><td><strong>Error</strong> – "Malformed or incomplete ValidateUnitsResponse received."</td><td>MES answer lacks required fields.</td><td>Report to the MES team; rescan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="barcode">4. Barcode reader</h2>
+          <p>The reader connection state is not shown on the dashboard. If a PCB is present but no transaction appears, check:</p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Possible cause</th><th>Check / action</th></tr></thead>
+              <tbody>
+                <tr><td>Wrong host or port, reader not in TCP server mode, network issue.</td><td>Verify reader IP and port, ping the reader, compare with Configuration page.</td></tr>
+                <tr><td>Framing does not match the reader output.</td><td>Set <strong>Message framing</strong> to the terminator the reader really sends (LF, CR, CRLF, STX/ETX or custom).</td></tr>
+                <tr><td>Reader sends a no-read text different from <strong>No read value</strong>.</td><td>Enter the exact text; otherwise it would be sent to the MES as a barcode.</td></tr>
+                <tr><td>Code contains spaces, non-ASCII characters or is longer than 128 characters.</td><td>Check label content and reader output formatting (prefix/suffix).</td></tr>
+                <tr><td>Reader sends several codes per trigger.</td><td>Configure the reader for one code per read.</td></tr>
+                <tr><td>Code read too early and buffer expired.</td><td>Increase <strong>Pending scan timeout</strong> or move the reader closer to the presence sensor.</td></tr>
+                <tr><td>Another code was already buffered.</td><td>Only one code can be buffered; the second is rejected. Ensure one PCB between reader and sensor.</td></tr>
+                <tr><td>Re-scan of the same code ignored.</td><td>Wait longer than <strong>Duplicate debounce</strong> between scans.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="io">5. Digital I/O and conveyor</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead>
+              <tbody>
+                <tr><td>Pin lists show "No HAL input pins discovered yet".</td><td>Device I/O service not available to the NodeRED service.</td><td>Power-cycle the device; open the page again. Contact the integrator if it persists.</td></tr>
+                <tr><td>Conveyor Operation Status red: "Conveyor control output pin is not configured."</td><td>No output pin selected.</td><td>Select the Conveyor Control Output pin and save.</td></tr>
+                <tr><td>Detail never shows "PCB presence is HIGH…" with a PCB present.</td><td>Wrong presence pin, sensor not switching, wiring.</td><td>Check sensor LED and wiring, select the correct pin.</td></tr>
+                <tr><td>Passed, but stays "Waiting for downstream signal HIGH…".</td><td>Conveyor Control Input is LOW.</td><td>Check PLC / downstream readiness and wiring of the input.</td></tr>
+                <tr><td>Passed, then "…PCB presence changed before release…".</td><td>Presence signal flickered (PCB moved, sensor alignment).</td><td>Adjust the sensor; rescan the PCB.</td></tr>
+                <tr><td>Invalidated with "HAL DigitalIO.Attach stream failed…" or "PCB presence input could not be read".</td><td>Temporary I/O fault.</td><td>System reconnects automatically. If repeated, check the device and contact the integrator.</td></tr>
+                <tr><td>PLC does not see the fail signal.</td><td>Fail output pin not selected, or pulse too short.</td><td>Select the pin; use level mode or a longer <strong>Pulse duration</strong>.</td></tr>
+                <tr><td>Current PCB cycle reset after saving the configuration.</td><td>Saving restarts input monitoring.</td><td>Save only when the station is idle; rescan the PCB.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="historian">6. Historian</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead>
+              <tbody>
+                <tr><td>Newest records missing.</td><td>Page does not auto-refresh.</td><td>Click <strong>Apply filters</strong>.</td></tr>
+                <tr><td>Time filter shows unexpected records.</td><td>PC time zone differs from the device time zone.</td><td>Widen the range or use a PC in the same time zone.</td></tr>
+                <tr><td>Old records gone.</td><td>Retention cleanup.</td><td>Increase retention days; export CSV regularly.</td></tr>
+                <tr><td>Scans not recorded.</td><td>Ignored / buffered scans are never recorded.</td><td>See <a href="#barcode">section 4</a>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="support">7. Information for support</h2>
+          <ul>
+            <li>Screenshot of the Monitoring page including the Validation Request panel.</li>
+            <li>Barcode, transaction ID and time of the event.</li>
+            <li>Masked configuration JSON (<strong>View masked JSON</strong> on the Configuration page).</li>
+            <li>Historian CSV export.</li>
+            <li>Description of the station: reader type, wiring of the four signals, PLC behaviour.</li>
+          </ul>
+
+          <footer class="footer">
+            <strong>IPC-CFX PCB Validation</strong> · System v1.0.0 · End-User Manual v1.0.0 · SICK.
+          </footer>
+        </article>
+      </main>
+    </div>
+    <script src="assets/js/manual.js"></script>
+  </body>
+</html>

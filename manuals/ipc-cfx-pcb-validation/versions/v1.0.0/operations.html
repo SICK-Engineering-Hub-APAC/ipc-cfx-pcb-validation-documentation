@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="How PCB Validation Works" />
+    <title>How PCB Validation Works — IPC-CFX PCB Validation</title>
+    <link rel="icon" type="image/png" href="assets/images/sick-s-logo.png" />
+    <link rel="stylesheet" href="assets/css/manual.css" />
+  </head>
+  <body data-page="operations.html">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="assets/images/sick-logo-transparent.png" alt="SICK" />
+          <h1>IPC-CFX PCB Validation</h1>
+          <p>
+            End-User Manual · v1.0.0<br />Supported system · v1.0.0<br />SICK
+          </p>
+        </div>
+        <nav class="nav">
+          <div class="nav-group">Start here</div>
+          <a href="index.html" data-current="index.html">Overview &amp; Quick Start</a>
+          <div class="nav-group">Operate the system</div>
+          <a href="operations.html" data-current="operations.html">How PCB Validation Works</a>
+          <a href="scenarios.html" data-current="scenarios.html">PCB Processing Scenarios</a>
+          <a href="monitoring.html" data-current="monitoring.html">Monitoring Page</a>
+          <a href="historian.html" data-current="historian.html">Validation Historian</a>
+          <div class="nav-group">Configure the system</div>
+          <a href="configuration.html" data-current="configuration.html">Configuration Page</a>
+          <div class="nav-group">Support</div>
+          <a href="troubleshooting.html" data-current="troubleshooting.html">Troubleshooting</a>
+          <a href="reference.html" data-current="reference.html">Reference &amp; Glossary</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button id="mobileMenu" class="mobile-menu">☰ Menu</button>
+          <div class="title">How PCB Validation Works</div>
+        </header>
+        <article class="content">
+          <h1>How PCB Validation Works</h1>
+          <p class="lead">
+            This page explains the signals the system uses, how one PCB is
+            processed from arrival to release, which barcodes are accepted,
+            how the MES answer is evaluated and how the outputs react.
+          </p>
+
+          <h2 id="signals">1. Signals and devices</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Signal / device</th><th>Direction</th><th>Meaning</th><th>Used for</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>PCB Presence input</strong></td>
+                  <td>Digital input</td>
+                  <td><span class="signal high">HIGH</span> = a PCB is at the station.<br /><span class="signal low">LOW</span> = station empty.</td>
+                  <td>Starts each PCB cycle, allows a scan to be validated, confirms the same PCB is still present before a result is applied and before release.</td>
+                </tr>
+                <tr>
+                  <td><strong>Conveyor Control Input</strong></td>
+                  <td>Digital input (from PLC / downstream)</td>
+                  <td><span class="signal high">HIGH</span> = downstream is ready to take a PCB.</td>
+                  <td>Only checked when a PCB has <strong>passed</strong>, to decide when it may be released. It never switches the output on its own.</td>
+                </tr>
+                <tr>
+                  <td><strong>Conveyor Control Output</strong></td>
+                  <td>Digital output (to PLC)</td>
+                  <td><span class="signal high">HIGH</span> = release the passed PCB.<br /><span class="signal low">LOW</span> = hold the PCB.</td>
+                  <td>Shown as <strong>Running</strong> / <strong>Stopped</strong> on the Monitoring page.</td>
+                </tr>
+                <tr>
+                  <td><strong>Fail Output</strong></td>
+                  <td>Digital output (to PLC / lamp)</td>
+                  <td><span class="signal high">HIGH</span> = validation failed, timed out or the presence signal is faulty.</td>
+                  <td>Reject handling or alarm. Can be a steady level or a short pulse (see <a href="configuration.html#io">I/O mapping</a>).</td>
+                </tr>
+                <tr>
+                  <td><strong>Barcode reader</strong></td>
+                  <td>TCP (TDC-E connects to the reader)</td>
+                  <td>Sends one code text per read.</td>
+                  <td>The code becomes the <code>PrimaryIdentifier</code> sent to the MES.</td>
+                </tr>
+                <tr>
+                  <td><strong>MES (CFX endpoint)</strong></td>
+                  <td>IPC-CFX over plain AMQP 1.0</td>
+                  <td>Answers each <code>ValidateUnitsRequest</code>.</td>
+                  <td>Decides <strong>Passed</strong> or <strong>Failed</strong>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small">Both inputs are active HIGH. The input pin names (for example <code>DI1</code>) are selected on the Configuration page.</p>
+
+          <h2 id="cycle">2. Normal PCB cycle</h2>
+          <div class="flow">
+            <div class="node">PCB arrives<br /><span class="small">Presence HIGH</span></div><div class="arrow">→</div>
+            <div class="node">Barcode read<br /><span class="small">checked</span></div><div class="arrow">→</div>
+            <div class="node">Request to MES<br /><span class="small">Pending</span></div><div class="arrow">→</div>
+            <div class="node">MES answer<br /><span class="small">Passed / Failed</span></div><div class="arrow">→</div>
+            <div class="node">Outputs set<br /><span class="small">release or fail</span></div><div class="arrow">→</div>
+            <div class="node">PCB leaves<br /><span class="small">Presence LOW · reset</span></div>
+          </div>
+          <ol class="steps">
+            <li>
+              <strong>Waiting.</strong> No PCB is present. The Conveyor Control
+              Output is <span class="signal low">LOW</span>.
+            </li>
+            <li>
+              <strong>PCB arrives.</strong> PCB Presence goes
+              <span class="signal high">HIGH</span>. A new presence cycle starts,
+              the Conveyor Control Output stays <span class="signal low">LOW</span>
+              and a barcode that was read earlier and is waiting in the buffer
+              is now used (see <a href="scenarios.html#buffer">buffered scans</a>).
+            </li>
+            <li>
+              <strong>Barcode is read and checked</strong> against the
+              <a href="#barcode">acceptance rules</a>.
+            </li>
+            <li>
+              <strong>Validation request.</strong> A new transaction with a unique
+              transaction ID is created (Validation Result
+              <span class="status good">Pending</span>), the Fail Output is reset
+              <span class="signal low">LOW</span> and the IPC-CFX service sends
+              a <code>ValidateUnitsRequest</code> with the barcode as
+              <code>PrimaryIdentifier</code> and the validations
+              <code>UnitRouteValidation</code> and <code>UnitStatusValidation</code>.
+            </li>
+            <li>
+              <strong>MES answer is evaluated</strong> (see <a href="#decision">decision rules</a>).
+            </li>
+            <li>
+              <strong>Safety re-check.</strong> Before the result is applied, the
+              system checks that PCB Presence is still HIGH and that the barcode
+              is still the same. Otherwise the result is discarded and the
+              transaction becomes <span class="status bad">Invalidated</span>.
+            </li>
+            <li>
+              <strong>Outputs are set</strong> according to the
+              <a href="#outputs">output rules</a>. A passed PCB is released as
+              soon as the Conveyor Control Input is HIGH.
+            </li>
+            <li>
+              <strong>PCB leaves.</strong> When PCB Presence goes
+              <span class="signal low">LOW</span>, the Conveyor Control Output is
+              reset <span class="signal low">LOW</span> immediately and the
+              station is ready for the next PCB.
+            </li>
+            <li>
+              <strong>Record saved.</strong> Each finished transaction is stored
+              in the historian and shown in the Monitoring page's Transaction
+              History.
+            </li>
+          </ol>
+
+          <h2 id="barcode">3. Barcode acceptance rules</h2>
+          <p>
+            A code is taken from the TCP data according to the configured
+            <strong>Message framing</strong>. It is then checked in this order.
+            A code that fails a check is ignored.
+          </p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Check</th><th>Ignored when</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Empty code</td><td>Nothing is left after removing leading/trailing spaces.</td></tr>
+                <tr><td>Length</td><td>The code is longer than 128 characters.</td></tr>
+                <tr><td>No read value</td><td>The code equals the configured <strong>No read value</strong> (default <code>NoRead</code>).</td></tr>
+                <tr><td>Whitespace</td><td>The code contains a space or tab inside it.</td></tr>
+                <tr><td>Character set</td><td>The code contains characters other than printable ASCII (<code>!</code> … <code>~</code>), for example umlauts or control characters.</td></tr>
+                <tr><td>Duplicate debounce</td><td>The same code was accepted less than <strong>Duplicate debounce</strong> ms ago (default 300 ms).</td></tr>
+                <tr><td>Several codes at once</td><td>More than one complete code arrives in one TCP packet. All of them are ignored because the system expects one code per PCB.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout warn">
+            <strong>Ignored scans are not recorded</strong>Rejected or ignored
+            barcodes do not appear on the Monitoring page or in the historian,
+            and the PCB simply stays stopped. If a PCB is present but nothing
+            happens, see <a href="troubleshooting.html#barcode">barcode
+            troubleshooting</a>.
+          </div>
+          <p>
+            An accepted code is then passed to the validation gate, which
+            decides whether it is validated now, buffered for the next PCB or
+            ignored. All gate cases are described in
+            <a href="scenarios.html#scans">PCB Processing Scenarios</a>.
+          </p>
+
+          <h2 id="decision">4. How the MES answer is evaluated</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>MES / IPC-CFX outcome</th><th>Validation Result</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Response received, request result <code>Success</code>, primary result <code>Passed</code> and the returned identifier equals the barcode.</td>
+                  <td><span class="status good">Passed</span></td>
+                </tr>
+                <tr>
+                  <td>Response received, request result <code>Success</code>, primary result <code>Failed</code> (or any other value than <code>Passed</code>). The MES message is shown as remark.</td>
+                  <td><span class="status bad">Failed</span></td>
+                </tr>
+                <tr>
+                  <td>Response received but the MES could not execute the request (request result is not <code>Success</code>).</td>
+                  <td><span class="status bad">Requestfailed</span> (counted as failed)</td>
+                </tr>
+                <tr>
+                  <td>Response is incomplete (no request result or no primary result).</td>
+                  <td><span class="status bad">Error</span></td>
+                </tr>
+                <tr>
+                  <td>No response within <strong>Request/reply timeout</strong>, or no answer from the IPC-CFX service within the validation watchdog time.</td>
+                  <td><span class="status bad">Timeout</span></td>
+                </tr>
+                <tr>
+                  <td>Request not sent or rejected: IPC-CFX service busy, not configured or unreachable, MES endpoint not reachable, or a response that does not belong to the request (wrong request ID, source, target or identifier).</td>
+                  <td><span class="status bad">Held</span></td>
+                </tr>
+                <tr>
+                  <td>PCB removed, barcode changed or presence input fault while the transaction was open.</td>
+                  <td><span class="status bad">Invalidated</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Only <span class="status good">Passed</span> allows the PCB to be
+            released. Every other outcome keeps the Conveyor Control Output LOW.
+          </p>
+
+          <h2 id="outputs">5. Output rules</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Situation</th><th>Fail Output</th><th>Conveyor Control Output</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Validation request is being sent / Pending</td>
+                  <td><span class="signal low">LOW</span> (reset before sending)</td>
+                  <td><span class="signal low">LOW</span></td>
+                </tr>
+                <tr>
+                  <td>Passed and Conveyor Control Input HIGH</td>
+                  <td><span class="signal low">LOW</span></td>
+                  <td><span class="signal high">HIGH</span> immediately, until PCB Presence goes LOW</td>
+                </tr>
+                <tr>
+                  <td>Passed and Conveyor Control Input LOW</td>
+                  <td><span class="signal low">LOW</span></td>
+                  <td><span class="signal hold">LOW, waiting</span> – switches HIGH when the input becomes HIGH and the same PCB is still present</td>
+                </tr>
+                <tr>
+                  <td>Failed / Requestfailed</td>
+                  <td><span class="signal high">HIGH</span></td>
+                  <td><span class="signal low">LOW</span> until the PCB is removed</td>
+                </tr>
+                <tr>
+                  <td>Timeout</td>
+                  <td><span class="signal high">HIGH</span></td>
+                  <td><span class="signal low">LOW</span></td>
+                </tr>
+                <tr>
+                  <td>Invalidated – PCB removed during validation</td>
+                  <td><span class="signal low">LOW</span> (unchanged)</td>
+                  <td><span class="signal low">LOW</span></td>
+                </tr>
+                <tr>
+                  <td>Invalidated – barcode changed, or PCB Presence input fault</td>
+                  <td><span class="signal high">HIGH</span></td>
+                  <td><span class="signal low">LOW</span></td>
+                </tr>
+                <tr>
+                  <td>Error (incomplete MES response)</td>
+                  <td><span class="signal low">LOW</span></td>
+                  <td><span class="signal low">LOW</span></td>
+                </tr>
+                <tr>
+                  <td>Held (request not sent or transport failure)</td>
+                  <td><span class="signal low">LOW</span></td>
+                  <td><span class="signal low">LOW</span></td>
+                </tr>
+                <tr>
+                  <td>PCB Presence goes LOW</td>
+                  <td>unchanged</td>
+                  <td><span class="signal low">LOW</span> immediately</td>
+                </tr>
+                <tr>
+                  <td>Start-up, after <strong>Save configuration</strong>, after an I/O stream reconnect</td>
+                  <td><strong>Startup safe output state</strong> (default LOW)</td>
+                  <td><span class="signal low">LOW</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>Level or pulse</strong>With <em>Keep state until next
+            result</em> the Fail Output stays HIGH until the next request resets
+            it. With <em>Pulse then auto-reset to LOW</em> it goes HIGH for the
+            configured <strong>Pulse duration</strong> and then returns LOW by
+            itself. The startup state is never pulsed.
+          </div>
+          <div class="callout warn">
+            <strong>Held and Error do not raise the Fail Output</strong>In these
+            cases the PCB was not validated by the MES. The PCB stays stopped
+            without a fail signal. Check the Monitoring page remark, fix the
+            cause and scan the PCB again, or remove it according to the site
+            procedure.
+          </div>
+
+          <h2 id="timing">6. Timeouts and timing</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Timer</th><th>Behaviour</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Request/reply timeout (default 10 000 ms)</td>
+                  <td>How long the IPC-CFX service waits for the MES response. When it expires the transaction becomes <strong>Timeout</strong> with CFX Status <strong>Timeout</strong>.</td>
+                </tr>
+                <tr>
+                  <td>Validation watchdog</td>
+                  <td>Safety timer in the NodeRED service. It uses the larger value of <strong>Validation timeout</strong> (default 15 000 ms) and <strong>Request/reply timeout + 5 000 ms</strong>. When it expires without any answer, the transaction becomes <strong>Timeout</strong>. A late answer is ignored.</td>
+                </tr>
+                <tr>
+                  <td>Waiting for downstream</td>
+                  <td>No time limit. A passed PCB waits as long as the Conveyor Control Input is LOW and the PCB stays present.</td>
+                </tr>
+                <tr>
+                  <td>Pending scan timeout (default 30 000 ms)</td>
+                  <td>How long a buffered barcode waits for a suitable PCB presence cycle.</td>
+                </tr>
+                <tr>
+                  <td>Monitoring refresh</td>
+                  <td>The Monitoring page refreshes every 2 seconds; the IPC-CFX service status is polled every 5 seconds.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="restart">7. Configuration changes, restarts and stored data</h2>
+          <ul>
+            <li>
+              <strong>Saving the configuration</strong> takes effect immediately.
+              The barcode reader connection is re-opened, the I/O pin list is
+              refreshed, input monitoring restarts (Fail Output goes to the
+              startup state and a waiting release is cancelled) and IPC-CFX
+              Status briefly shows <em>Connecting</em>. Save only while no PCB
+              is being processed.
+            </li>
+            <li>
+              <strong>Configuration and historian</strong> are stored on the
+              device and survive restarts and power cycles.
+            </li>
+            <li>
+              <strong>Status cards</strong> on the Monitoring page are kept in
+              memory. After a restart they show <em>Unknown</em> / <em>No
+              result</em> until new data arrives; the Transaction History is
+              reloaded from the historian.
+            </li>
+            <li>
+              <strong>I/O connection faults</strong> are handled automatically:
+              the input stream reconnects by itself and the inputs are re-read
+              periodically. A presence fault during a transaction invalidates
+              it and raises the Fail Output for safety.
+            </li>
+          </ul>
+
+          <footer class="footer">
+            <strong>IPC-CFX PCB Validation</strong> · System v1.0.0 · End-User Manual v1.0.0 · SICK.
+          </footer>
+        </article>
+      </main>
+    </div>
+    <script src="assets/js/manual.js"></script>
+  </body>
+</html>

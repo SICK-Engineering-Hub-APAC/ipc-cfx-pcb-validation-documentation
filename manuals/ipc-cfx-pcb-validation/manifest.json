@@ -1,0 +1,20 @@
+{
+  "slug": "ipc-cfx-pcb-validation",
+  "title": "IPC-CFX PCB Validation End-User Manual",
+  "description": "End-user guide for IPC-CFX PCB Validation configuration, operation, monitoring, historian and troubleshooting.",
+  "publicPath": "usage-manual",
+  "manualType": "usage",
+  "latest": "v1.0.0",
+  "versions": [
+    {
+      "version": "v1.0.0",
+      "status": "current",
+      "date": "2026-12-03",
+      "summary": "Initial public end-user manual for IPC-CFX PCB Validation.",
+      "compatibleAppVersions": [
+        "IPC-CFX PCB Validation v1.0.0"
+      ],
+      "compatibleFirmwareVersions": []
+    }
+  ]
+}

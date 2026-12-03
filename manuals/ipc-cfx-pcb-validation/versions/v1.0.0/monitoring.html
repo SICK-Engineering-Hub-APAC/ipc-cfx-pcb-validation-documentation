@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Monitoring Page" />
+    <title>Monitoring Page — IPC-CFX PCB Validation</title>
+    <link rel="icon" type="image/png" href="assets/images/sick-s-logo.png" />
+    <link rel="stylesheet" href="assets/css/manual.css" />
+  </head>
+  <body data-page="monitoring.html">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="assets/images/sick-logo-transparent.png" alt="SICK" />
+          <h1>IPC-CFX PCB Validation</h1>
+          <p>
+            End-User Manual · v1.0.0<br />Supported system · v1.0.0<br />SICK
+          </p>
+        </div>
+        <nav class="nav">
+          <div class="nav-group">Start here</div>
+          <a href="index.html" data-current="index.html">Overview &amp; Quick Start</a>
+          <div class="nav-group">Operate the system</div>
+          <a href="operations.html" data-current="operations.html">How PCB Validation Works</a>
+          <a href="scenarios.html" data-current="scenarios.html">PCB Processing Scenarios</a>
+          <a href="monitoring.html" data-current="monitoring.html">Monitoring Page</a>
+          <a href="historian.html" data-current="historian.html">Validation Historian</a>
+          <div class="nav-group">Configure the system</div>
+          <a href="configuration.html" data-current="configuration.html">Configuration Page</a>
+          <div class="nav-group">Support</div>
+          <a href="troubleshooting.html" data-current="troubleshooting.html">Troubleshooting</a>
+          <a href="reference.html" data-current="reference.html">Reference &amp; Glossary</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button id="mobileMenu" class="mobile-menu">☰ Menu</button>
+          <div class="title">Monitoring Page</div>
+        </header>
+        <article class="content">
+          <h1>Monitoring Page</h1>
+          <p class="lead">
+            The Monitoring page is the main operating view. It shows three
+            status cards, the details of the latest validation request and the
+            latest 30 transactions. It refreshes automatically every 2 seconds;
+            no login is required.
+          </p>
+          <p>Address: <code>http://&lt;TDC-E-IP&gt;:1880/dashboard/monitor</code></p>
+          <figure class="figure">
+            <img loading="lazy" src="assets/screenshots/monitoring-ready-passed.png" alt="Monitoring page with Running, Ready and Passed status cards, the Validation Request panel and the Transaction History table." />
+            <figcaption>Monitoring page during normal production: conveyor released, IPC-CFX service ready, last PCB passed.</figcaption>
+          </figure>
+
+          <h2 id="cards">1. Reading the status cards</h2>
+          <p>Each card shows a label, a large value, the time of the last change and a one-line detail. The coloured bar on the left gives the overall meaning:</p>
+          <div class="grid3">
+            <div class="card metric"><span>Green</span><strong style="color:#168447">Normal</strong><span class="small">Expected operating state.</span></div>
+            <div class="card metric"><span>Red</span><strong style="color:#c93434">Attention</strong><span class="small">Something prevents normal processing, or the last PCB did not pass.</span></div>
+            <div class="card metric"><span>Grey</span><strong style="color:#66788d">No data</strong><span class="small">No information yet (for example right after start-up).</span></div>
+          </div>
+          <p class="small">Times are shown as <code>yyyy-mm-dd hh:mm:ss</code> in the time zone configured on the device. "Not available" means no time is known yet.</p>
+
+          <h2 id="conveyor">2. Conveyor Operation Status</h2>
+          <p>
+            Shows the state of the <strong>Conveyor Control Output</strong>,
+            i.e. whether the TDC-E currently allows the PCB to leave the
+            station. It does not measure the conveyor motor itself.
+          </p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Value</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td><span class="status neutral">Unknown</span></td><td>No output state evaluated yet (start-up).</td></tr>
+                <tr><td><span class="status good">Running</span></td><td>Conveyor Control Output is HIGH: a passed PCB is being released.</td></tr>
+                <tr><td><span class="status good">Stopped</span></td><td>Conveyor Control Output is LOW during normal operation: waiting for a PCB, for validation, or for the downstream signal, or forced LOW after a non-passed result. The detail line tells which.</td></tr>
+                <tr><td><span class="status bad">Stopped</span></td><td>The output cannot be used: "Conveyor control output pin is not configured." Select the pin on the Configuration page.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Detail messages</h3>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Detail line</th><th>Value</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>Waiting for a PCB and passed validation result. Conveyor operation output is LOW.</td><td>Stopped</td><td>Station is empty and idle.</td></tr>
+                <tr><td>PCB presence is HIGH. Conveyor operation output is LOW while waiting for validation.</td><td>Stopped</td><td>PCB has arrived; waiting for barcode and MES result.</td></tr>
+                <tr><td>Validation passed and downstream signal is HIGH. Conveyor operation output is HIGH.</td><td>Running</td><td>Passed PCB released immediately.</td></tr>
+                <tr><td>Validation passed. Waiting for downstream signal HIGH before releasing PCB.</td><td>Stopped</td><td>Passed PCB waits for the Conveyor Control Input.</td></tr>
+                <tr><td>Waiting for downstream signal HIGH before releasing passed PCB.</td><td>Stopped</td><td>Same as above, re-evaluated.</td></tr>
+                <tr><td>Downstream signal is HIGH and the same PCB is still present. Conveyor operation output is HIGH.</td><td>Running</td><td>Waiting PCB released after downstream became ready.</td></tr>
+                <tr><td>Passed PCB release is active. Conveyor operation output is HIGH until PCB presence goes LOW.</td><td>Running</td><td>Release continues until the PCB has left.</td></tr>
+                <tr><td>Validation passed, but PCB presence is not HIGH. Conveyor operation output remains LOW.</td><td>Stopped</td><td>The PCB was gone when the pass arrived.</td></tr>
+                <tr><td>Downstream became ready, but PCB presence is no longer HIGH. Conveyor operation output remains LOW.</td><td>Stopped</td><td>The PCB left before downstream became ready.</td></tr>
+                <tr><td>Downstream became ready, but PCB presence changed before release. Conveyor operation output remains LOW.</td><td>Stopped</td><td>Presence dropped and returned; the PCB must be validated again.</td></tr>
+                <tr><td>Validation failed. Conveyor operation output is forced LOW until the next validation cycle.</td><td>Stopped</td><td>Last result Failed / Requestfailed (or a transport failure).</td></tr>
+                <tr><td>Validation timed out. Conveyor operation output is forced LOW until the next validation cycle.</td><td>Stopped</td><td>Last result Timeout.</td></tr>
+                <tr><td>Validation was invalidated. Conveyor operation output is forced LOW until the next validation cycle.</td><td>Stopped</td><td>Last result Invalidated.</td></tr>
+                <tr><td>PCB presence is LOW. Conveyor operation output is reset LOW for the next PCB.</td><td>Stopped</td><td>PCB has left; ready for the next one.</td></tr>
+                <tr><td>Conveyor control output pin is not configured.</td><td>Stopped (red)</td><td>No output pin selected.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="cfx">3. IPC-CFX Status</h2>
+          <p>
+            Shows whether the IPC-CFX service can accept a validation request.
+            It is polled every 5 seconds. The detail line shows the latest
+            message from the service, for example the outcome of the last
+            request.
+          </p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Value</th><th>Meaning</th><th>Typical detail line</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="status neutral">Unknown</span></td>
+                  <td>No status received yet (start-up).</td>
+                  <td>IPC-CFX endpoint is not ready.</td>
+                </tr>
+                <tr>
+                  <td><span class="status good">Ready</span></td>
+                  <td>Service is running, configuration is complete and no request is active. New requests are sent.</td>
+                  <td>"Configured for direct synchronous CFX request/response over plain amqp://…", "Received ValidateUnitsResponse for &lt;code&gt;: Passed.", or the error of the last request.</td>
+                </tr>
+                <tr>
+                  <td><span class="status good">Busy</span></td>
+                  <td>A validation request is in progress. A further request arriving now is <em>Held</em>.</td>
+                  <td>Opening direct AMQP 1.0 connection and executing ValidateUnitsRequest…</td>
+                </tr>
+                <tr>
+                  <td><span class="status bad">Unconfigured</span></td>
+                  <td>Endpoint host, port, source or target handle missing, configuration invalid, or the service cannot be reached / rejected the internal credentials. Requests are <em>Held</em>.</td>
+                  <td>"Missing plain amqp:// request network URI, source handle, or target handle.", a connection error such as <code>connect ECONNREFUSED</code>, or "IPC-CFX endpoint is not ready."</td>
+                </tr>
+                <tr>
+                  <td><span class="status bad">Unavailable</span></td>
+                  <td>The service rejected a request because its internal credentials are missing or do not match (HTTP 401 / 503). Installation issue.</td>
+                  <td><code>unauthorized</code> or <code>service_auth_unconfigured</code></td>
+                </tr>
+                <tr>
+                  <td><span class="status bad">Connecting</span></td>
+                  <td>Short transition right after <strong>Save configuration</strong> while the status is refreshed.</td>
+                  <td>Configuration saved. Refreshing IPC-CFX service status.</td>
+                </tr>
+                <tr>
+                  <td><span class="status bad">Error</span></td>
+                  <td>The status refresh after a configuration save failed. Normally replaced by the next poll within 5 s.</td>
+                  <td>The error text.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>Ready does not prove the MES is reachable</strong>The AMQP
+            connection to the MES is opened only while a request is executed.
+            Problems with the MES endpoint therefore appear with the next PCB as
+            <em>Held</em> or <em>Timeout</em> and in the detail line of this card.
+          </div>
+          <div class="figure-grid">
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/monitoring-busy-pending.png" alt="IPC-CFX Status Busy and Validation Result Pending." /><figcaption>Busy – a request is being executed; the PCB shows Pending.</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/monitoring-unavailable-held.png" alt="IPC-CFX Status Unavailable." /><figcaption>Unavailable – the service rejected the internal credentials (HTTP 401).</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/monitoring-connecting.png" alt="IPC-CFX Status Connecting after configuration save." /><figcaption>Connecting – status refresh right after saving the configuration.</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/monitoring-status-error.png" alt="IPC-CFX Status Error." /><figcaption>Error – the status refresh after saving failed.</figcaption></figure>
+          </div>
+
+          <h2 id="result">4. Validation Result</h2>
+          <p>Shows the result of the latest PCB transaction. The detail line is the remark (MES message or system explanation).</p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Value</th><th>Colour</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td><span class="status neutral">No result</span></td><td>Grey</td><td>No transaction since the last start-up.</td></tr>
+                <tr><td><span class="status good">Pending</span></td><td>Green</td><td>Request sent, waiting for the MES.</td></tr>
+                <tr><td><span class="status good">Passed</span></td><td>Green</td><td>MES accepted the PCB; it will be released when downstream is ready.</td></tr>
+                <tr><td><span class="status bad">Failed</span></td><td>Red</td><td>MES rejected the PCB (route / status validation). Fail Output HIGH.</td></tr>
+                <tr><td><span class="status bad">Requestfailed</span></td><td>Red</td><td>MES could not execute the request. Treated as failed; Fail Output HIGH. Other MES result texts are shown the same way.</td></tr>
+                <tr><td><span class="status bad">Timeout</span></td><td>Red</td><td>No MES answer in time. Fail Output HIGH.</td></tr>
+                <tr><td><span class="status bad">Invalidated</span></td><td>Red</td><td>Transaction cancelled for safety: PCB removed, barcode changed or presence input fault.</td></tr>
+                <tr><td><span class="status bad">Error</span></td><td>Red</td><td>MES answer incomplete.</td></tr>
+                <tr><td><span class="status bad">Held</span></td><td>Red</td><td>Request not sent or failed in transport (service busy, not configured, unreachable, MES endpoint unreachable, response mismatch).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="figure-grid">
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/monitoring-validation-timeout.png" alt="Validation Result Timeout." /><figcaption>Timeout – the MES did not answer before the request timeout.</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/monitoring-validation-invalidated.png" alt="Validation Result Invalidated." /><figcaption>Invalidated – the PCB was removed while validation was in progress.</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/monitoring-validation-error.png" alt="Validation Result Error." /><figcaption>Error – the transaction could not be completed (see remark).</figcaption></figure>
+            <figure class="figure"><img loading="lazy" src="assets/screenshots/monitoring-unknown-empty.png" alt="All cards grey: Unknown, Unknown, No result." /><figcaption>Right after start-up – no data yet.</figcaption></figure>
+          </div>
+
+          <h2 id="request">5. Validation Request panel</h2>
+          <p>Details of the latest transaction. Scroll inside the panel to see all fields.</p>
+          <div class="grid2">
+            <div class="table-wrap">
+              <table class="table compact">
+                <thead><tr><th>Field</th><th>Content</th></tr></thead>
+                <tbody>
+                  <tr><td>Timestamp</td><td>Time of the latest state change of this transaction.</td></tr>
+                  <tr><td>Barcode</td><td>Code sent as PrimaryIdentifier.</td></tr>
+                  <tr><td>Transaction ID</td><td>Unique ID of this attempt; use it when reporting an issue.</td></tr>
+                  <tr><td>CFX Status</td><td>Transport state of the request (see <a href="#cfxbadge">below</a>).</td></tr>
+                  <tr><td>Validation Result</td><td>As described in section 4.</td></tr>
+                  <tr><td>Remark</td><td>MES message or system explanation.</td></tr>
+                  <tr><td>Presence Cycle</td><td>ID of the PCB presence cycle the barcode was assigned to.</td></tr>
+                  <tr><td>Endpoint</td><td>Configured MES host:port.</td></tr>
+                  <tr><td>Source / Target</td><td>Configured CFX handles: this station → MES.</td></tr>
+                  <tr><td>Request Payload</td><td>The request content sent to the IPC-CFX service.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <figure class="figure focus">
+              <img loading="lazy" src="assets/screenshots/monitoring-request-payload.png" alt="Lower part of the Validation Request panel with endpoint, source/target handles and request payload." />
+              <figcaption>Lower part of the panel: endpoint, handles and request payload.</figcaption>
+            </figure>
+          </div>
+
+          <h2 id="history">6. Transaction History</h2>
+          <p>
+            The latest 30 finished transactions, newest first. Columns: No.,
+            Timestamp, Barcode, CFX Status, Validation Result and Remark. The
+            counter "Latest N of 30" shows how many rows are present. Use the
+            <a href="historian.html">Historian</a> for older records.
+          </p>
+          <h3 id="cfxbadge">CFX Status badge</h3>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Badge</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td><span class="status good">Success</span></td><td>A response was received from the MES (whatever the validation result).</td></tr>
+                <tr><td><span class="status good">Sent</span></td><td>Request was sent; no response is recorded (still pending, or invalidated before the answer).</td></tr>
+                <tr><td><span class="status bad">Timeout</span></td><td>No response in time.</td></tr>
+                <tr><td><span class="status bad">Not Sent</span></td><td>Held: request not sent, or the transport failed.</td></tr>
+                <tr><td><span class="status bad">Error</span></td><td>The response was incomplete.</td></tr>
+                <tr><td><span class="status neutral">Unknown</span></td><td>No transaction.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="remarks">Standard remarks</h3>
+          <p>If the MES or the IPC-CFX service supplied a message, that message is shown. Otherwise one of these texts appears:</p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Remark</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>Validation completed successfully.</td><td>Passed without MES message.</td></tr>
+                <tr><td>Validation did not complete successfully.</td><td>Failed or timed out without further message.</td></tr>
+                <tr><td>Validation request is in progress.</td><td>Pending.</td></tr>
+                <tr><td>PCB was removed before validation completed.</td><td>Presence went LOW while waiting for the MES.</td></tr>
+                <tr><td>PCB was removed while validation was in progress.</td><td>PCB missing when the answer arrived.</td></tr>
+                <tr><td>Barcode changed while validation was in progress.</td><td>Another code was assigned before the answer was applied.</td></tr>
+                <tr><td>PCB presence input error invalidated the transaction.</td><td>Presence input could not be read.</td></tr>
+                <tr><td>IPC-CFX request timed out waiting for a response.</td><td>MES did not answer within the request/reply timeout.</td></tr>
+                <tr><td>IPC-CFX service was busy; the request was not sent.</td><td>Held because another request was running.</td></tr>
+                <tr><td>IPC-CFX service was unavailable or not configured.</td><td>Held because IPC-CFX Status was not Ready.</td></tr>
+                <tr><td>IPC-CFX transport request failed.</td><td>Held because the request failed between the services or towards the MES.</td></tr>
+                <tr><td>Malformed or incomplete ValidateUnitsResponse received.</td><td>Error: the MES answer lacked required fields.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <footer class="footer">
+            <strong>IPC-CFX PCB Validation</strong> · System v1.0.0 · End-User Manual v1.0.0 · SICK.
+          </footer>
+        </article>
+      </main>
+    </div>
+    <script src="assets/js/manual.js"></script>
+  </body>
+</html>

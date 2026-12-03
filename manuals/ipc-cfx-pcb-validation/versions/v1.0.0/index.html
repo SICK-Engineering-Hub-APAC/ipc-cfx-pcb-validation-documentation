@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Overview &amp; Quick Start" />
+    <title>Overview &amp; Quick Start — IPC-CFX PCB Validation</title>
+    <link rel="icon" type="image/png" href="assets/images/sick-s-logo.png" />
+    <link rel="stylesheet" href="assets/css/manual.css" />
+  </head>
+  <body data-page="index.html">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="assets/images/sick-logo-transparent.png" alt="SICK" />
+          <h1>IPC-CFX PCB Validation</h1>
+          <p>
+            End-User Manual · v1.0.0<br />Supported system · v1.0.0<br />SICK
+          </p>
+        </div>
+        <nav class="nav">
+          <div class="nav-group">Start here</div>
+          <a href="index.html" data-current="index.html">Overview &amp; Quick Start</a>
+          <div class="nav-group">Operate the system</div>
+          <a href="operations.html" data-current="operations.html">How PCB Validation Works</a>
+          <a href="scenarios.html" data-current="scenarios.html">PCB Processing Scenarios</a>
+          <a href="monitoring.html" data-current="monitoring.html">Monitoring Page</a>
+          <a href="historian.html" data-current="historian.html">Validation Historian</a>
+          <div class="nav-group">Configure the system</div>
+          <a href="configuration.html" data-current="configuration.html">Configuration Page</a>
+          <div class="nav-group">Support</div>
+          <a href="troubleshooting.html" data-current="troubleshooting.html">Troubleshooting</a>
+          <a href="reference.html" data-current="reference.html">Reference &amp; Glossary</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button id="mobileMenu" class="mobile-menu">☰ Menu</button>
+          <div class="title">Overview &amp; Quick Start</div>
+        </header>
+        <article class="content">
+          <section class="hero">
+            <div class="eyebrow">
+              End-user manual · Version 1.0.0 · Supports IPC-CFX PCB Validation v1.0.0
+            </div>
+            <h1>IPC-CFX PCB Validation</h1>
+            <p>
+              A practical guide for operators, service engineers and application
+              engineers who configure, operate, monitor and troubleshoot PCB
+              validation against the MES through the web interface.
+            </p>
+            <div class="chips">
+              <span class="chip">SICK</span><span class="chip">SICK TDC-E</span><span class="chip">IPC-CFX over AMQP 1.0</span><span class="chip">Barcode reader (TCP)</span><span class="chip">Digital I/O</span>
+            </div>
+          </section>
+
+          <h2 id="what">1. What the system does</h2>
+          <p class="lead">
+            IPC-CFX PCB Validation runs directly on a SICK TDC-E device at a
+            conveyor station. When a PCB arrives at the station and its barcode
+            is read, the system asks the MES whether this PCB is allowed to
+            continue. Depending on the MES answer, it either releases the PCB to
+            the downstream conveyor or keeps it stopped and raises a fail
+            signal. Every validation is recorded so it can be reviewed later.
+          </p>
+          <div class="diagram">
+            <div class="diagram-row">
+              <div class="diagram-box">Barcode reader<br /><span class="small">TCP</span></div>
+              <div class="diagram-arrow">→</div>
+              <div class="diagram-box">NodeRED service<br /><span class="small">logic · web pages · historian</span></div>
+              <div class="diagram-arrow">→</div>
+              <div class="diagram-box">IPC-CFX service<br /><span class="small">ValidateUnitsRequest</span></div>
+              <div class="diagram-arrow">⇄</div>
+              <div class="diagram-box">MES<br /><span class="small">CFX endpoint · AMQP 1.0</span></div>
+            </div>
+            <div class="diagram-row" style="margin-top: 12px">
+              <div class="diagram-box">PCB Presence input<br /><span class="small">sensor</span></div>
+              <div class="diagram-box">Conveyor Control Input<br /><span class="small">downstream ready (PLC)</span></div>
+              <div class="diagram-arrow">→</div>
+              <div class="diagram-box">SICK TDC-E</div>
+              <div class="diagram-arrow">→</div>
+              <div class="diagram-box">Conveyor Control Output<br /><span class="small">release passed PCB</span></div>
+              <div class="diagram-box">Fail Output<br /><span class="small">reject / alarm</span></div>
+            </div>
+          </div>
+
+          <h2 id="services">2. The two services on the TDC-E</h2>
+          <div class="grid2">
+            <div class="card role-admin">
+              <h3>NodeRED service</h3>
+              <p>
+                Provides the web pages (Configuration, Monitoring, Historian),
+                connects to the barcode reader, reads and writes the digital
+                I/O of the TDC-E, decides what happens with each PCB and stores
+                the validation history.
+              </p>
+            </div>
+            <div class="card role-viewer">
+              <h3>IPC-CFX service</h3>
+              <p>
+                Sends each validation request to the MES as an IPC-CFX
+                <code>ValidateUnitsRequest</code> over plain AMQP 1.0 and returns
+                the <code>ValidateUnitsResponse</code>. It has no web page of its
+                own; its state is shown as <strong>IPC-CFX Status</strong> on the
+                Monitoring page.
+              </p>
+            </div>
+          </div>
+          <p>
+            Both services start automatically with the device and share the same
+            configuration. Settings saved on the Configuration page are used by
+            both services; no restart is needed.
+          </p>
+
+          <h2 id="access">3. Open the web interface</h2>
+          <p>
+            Use a current desktop browser (Chrome, Edge or Firefox) on a PC in
+            the same network as the TDC-E and open one of the addresses below.
+            Replace <code>&lt;TDC-E-IP&gt;</code> with the IP address of the
+            device. Port <code>1880</code> is the default and may have been
+            changed during installation.
+          </p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Page</th><th>Address</th><th>Login</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Monitoring</td><td><code>http://&lt;TDC-E-IP&gt;:1880/dashboard/monitor</code></td><td>Not required</td></tr>
+                <tr><td>Historian</td><td><code>http://&lt;TDC-E-IP&gt;:1880/dashboard/historian</code></td><td>Not required</td></tr>
+                <tr><td>Configuration</td><td><code>http://&lt;TDC-E-IP&gt;:1880/dashboard/config</code></td><td>Configuration login</td></tr>
+                <tr><td>Historian CSV export</td><td><code>http://&lt;TDC-E-IP&gt;:1880/ipc-cfx/historian.csv</code></td><td>Not required</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Switch between pages with the <span class="kbd">☰</span> menu at the
+            top left, or with the <strong>Open monitoring</strong>,
+            <strong>Open historian</strong> and <strong>Open configuration</strong>
+            buttons in the page headers.
+          </p>
+          <div class="credential">
+            <strong>Default configuration login</strong><br />Username:
+            <code>admin</code><br />Password: <code>Welcome1</code><br /><span class="small">This login only unlocks
+            the Configuration page in the browser. Ask the system integrator to
+            change it according to the site's account-security policy.</span>
+          </div>
+          <div class="callout warn">
+            <strong>Network access</strong>Monitoring, Historian (including
+            <em>Clear all records</em>) and the CSV export are available to
+            everybody who can reach the device on the network. Keep the TDC-E in
+            a protected production network.
+          </div>
+
+          <h2 id="navigation">4. Pages at a glance</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Page</th><th>Purpose</th><th>Typical user</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="monitoring.html">Monitoring</a></td>
+                  <td>Live Conveyor Operation Status, IPC-CFX Status and Validation Result, details of the latest validation request and the latest 30 transactions.</td>
+                  <td>Operator, service engineer</td>
+                </tr>
+                <tr>
+                  <td><a href="historian.html">Historian</a></td>
+                  <td>Search stored validation records by time and result, clear records.</td>
+                  <td>Operator, service engineer</td>
+                </tr>
+                <tr>
+                  <td><a href="configuration.html">Configuration</a></td>
+                  <td>Barcode reader connection, MES / IPC-CFX endpoint, I/O pin mapping and historian retention.</td>
+                  <td>Service / application engineer</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="quickstart">5. Recommended commissioning order</h2>
+          <ol class="steps">
+            <li>
+              <strong>Check the wiring.</strong> PCB presence sensor and the
+              downstream-ready signal from the PLC go to TDC-E digital inputs;
+              the Conveyor Control Output (release) and the Fail Output go from
+              TDC-E digital outputs to the PLC or signal lamp.
+            </li>
+            <li>
+              <strong>Prepare the barcode reader.</strong> Configure it as a TCP
+              server that sends one code per read, followed by a terminator such
+              as LF. Note its IP address, port and its "no read" text.
+            </li>
+            <li>
+              <strong>Collect the MES values.</strong> From the MES / CFX team:
+              endpoint host and port, the CFX handle of this station (source),
+              the CFX handle of the MES (target), the codec (Raw or GZIP) and,
+              if required, Hermes identifier, lane and units.
+            </li>
+            <li>
+              <strong>Enter the configuration.</strong> Open the Configuration
+              page, log in, fill all sections and click <strong>Save configuration</strong>.
+              See <a href="configuration.html">Configuration Page</a>.
+            </li>
+            <li>
+              <strong>Check the Monitoring page.</strong> IPC-CFX Status should
+              show <span class="status good">Ready</span> and Conveyor Operation
+              Status should not be red.
+            </li>
+            <li>
+              <strong>Run test PCBs.</strong> Present a PCB the MES accepts
+              (expect <span class="status good">Passed</span> and release) and
+              one it rejects (expect <span class="status bad">Failed</span> and
+              Fail Output). Confirm both records on the Historian page.
+            </li>
+          </ol>
+
+          <div class="callout">
+            <strong>About the screenshots</strong>Screenshots in this manual
+            show demonstration data. Barcodes, handles, host names, times and
+            messages on your system will differ.
+          </div>
+
+          <h2>6. Continue reading</h2>
+          <div class="page-links">
+            <a href="operations.html"><strong>How PCB validation works</strong>Signals, barcode rules, MES decision and output rules.</a>
+            <a href="scenarios.html"><strong>PCB processing scenarios</strong>Every pass, fail, timeout, held and buffered-scan case.</a>
+            <a href="monitoring.html"><strong>Monitoring page</strong>Meaning of every status value on the dashboard.</a>
+            <a href="historian.html"><strong>Validation historian</strong>Filter, export and clear validation records.</a>
+            <a href="configuration.html"><strong>Configuration page</strong>Every setting explained with defaults and limits.</a>
+            <a href="troubleshooting.html"><strong>Troubleshooting</strong>Symptoms, causes and corrective actions.</a>
+          </div>
+          <footer class="footer">
+            <strong>IPC-CFX PCB Validation</strong> · System v1.0.0 · End-User Manual v1.0.0 · SICK.
+          </footer>
+        </article>
+      </main>
+    </div>
+    <script src="assets/js/manual.js"></script>
+  </body>
+</html>
