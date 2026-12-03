@@ -46,61 +46,36 @@
             how the MES answer is evaluated and how the outputs react.
           </p>
 
-          <h2 id="signals">1. Signals and devices</h2>
+          <h2 id="signals">1. Status cards shown on the Monitoring page</h2>
           <p class="small">
-            The Monitoring page shows three status cards only: <strong>Conveyor
-            Operation Status</strong>, <strong>IPC-CFX Status</strong> and
-            <strong>Validation Result</strong>. The other inputs and devices
-            listed below do not have separate status cards. Some are described
-            in card details or transaction history; others, such as the Fail
-            Output, drive external equipment.
+            The Monitoring page shows exactly three top-level status cards. This
+            table describes only those on-screen cards, not every input, output
+            or connected device used by the application.
           </p>
           <div class="table-wrap">
             <table class="table">
               <thead>
-                <tr><th>Signal / device</th><th>Direction</th><th>Meaning</th><th>Used for</th></tr>
+                <tr><th>Status shown on screen</th><th>Values shown</th><th>What it represents</th></tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>PCB Presence input</strong></td>
-                  <td>Digital input</td>
-                  <td><span class="signal high">HIGH</span> = a PCB is at the station.<br /><span class="signal low">LOW</span> = station empty.</td>
-                  <td>Starts each PCB cycle, allows a scan to be validated, confirms the same PCB is still present before a result is applied and before release.</td>
+                  <td><strong>Conveyor Operation Status</strong></td>
+                  <td><code>Unknown</code>, <code>Running</code>, <code>Stopped</code></td>
+                  <td>Whether the TDC-E's Conveyor Control Output is holding or releasing a passed PCB. It does not report whether the conveyor motor itself is running. See <a href="monitoring.html#conveyor">status details</a>.</td>
                 </tr>
                 <tr>
-                  <td><strong>Conveyor Control Input</strong></td>
-                  <td>Digital input (from PLC / downstream)</td>
-                  <td><span class="signal high">HIGH</span> = downstream is ready to take a PCB.</td>
-                  <td>Only checked when a PCB has <strong>passed</strong>, to decide when it may be released. It never switches the output on its own.</td>
+                  <td><strong>IPC-CFX Status</strong></td>
+                  <td><code>Unknown</code>, <code>Ready</code>, <code>Busy</code>, <code>Unconfigured</code>, <code>Unavailable</code>, <code>Connecting</code>, <code>Error</code></td>
+                  <td>Whether the IPC-CFX service is ready to handle validation requests. <code>Ready</code> does not by itself confirm that the MES endpoint is reachable. See <a href="monitoring.html#cfx">status details</a>.</td>
                 </tr>
                 <tr>
-                  <td><strong>Conveyor Control Output</strong></td>
-                  <td>Digital output (to PLC)</td>
-                  <td><span class="signal high">HIGH</span> = release the passed PCB.<br /><span class="signal low">LOW</span> = hold the PCB.</td>
-                  <td>Drives the <strong>Conveyor Operation Status</strong> card, shown as <strong>Running</strong> / <strong>Stopped</strong> on the Monitoring page.</td>
-                </tr>
-                <tr>
-                  <td><strong>Fail Output</strong></td>
-                  <td>Digital output (to PLC / lamp)</td>
-                  <td><span class="signal high">HIGH</span> = validation failed, timed out or the presence signal is faulty.</td>
-                  <td>Reject handling or alarm. Can be a steady level or a short pulse (see <a href="configuration.html#io">I/O mapping</a>).</td>
-                </tr>
-                <tr>
-                  <td><strong>Barcode reader</strong></td>
-                  <td>TCP (TDC-E connects to the reader)</td>
-                  <td>Sends one code text per read.</td>
-                  <td>The code becomes the <code>PrimaryIdentifier</code> sent to the MES.</td>
-                </tr>
-                <tr>
-                  <td><strong>MES (CFX endpoint)</strong></td>
-                  <td>IPC-CFX over plain AMQP 1.0</td>
-                  <td>Answers each <code>ValidateUnitsRequest</code>.</td>
-                  <td>Decides <strong>Passed</strong> or <strong>Failed</strong>.</td>
+                  <td><strong>Validation Result</strong></td>
+                  <td><code>No result</code>, <code>Pending</code>, <code>Passed</code>, <code>Failed</code>, <code>Requestfailed</code>, <code>Timeout</code>, <code>Invalidated</code>, <code>Error</code>, <code>Held</code></td>
+                  <td>The latest PCB validation outcome. Its remark appears in the Validation Request panel; completed transactions also appear in Transaction History. See <a href="monitoring.html#result">result details</a>.</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p class="small">Both inputs are active HIGH. The input pin names (for example <code>DI1</code>) are selected on the Configuration page.</p>
 
           <h2 id="cycle">2. Normal PCB cycle</h2>
           <div class="flow">
