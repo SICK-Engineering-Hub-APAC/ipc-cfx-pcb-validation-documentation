@@ -78,7 +78,7 @@
               <tbody>
                 <tr><td>Timestamp</td><td>Time the transaction finished (completed, invalidated or held), as <code>yyyy-mm-dd hh:mm:ss.sss</code> in the device time zone. Newest first.</td></tr>
                 <tr><td>Code</td><td>The barcode (PrimaryIdentifier).</td></tr>
-                <tr><td>Result</td><td>Result text from the MES (<code>Passed</code>, <code>Failed</code>, <code>RequestFailed</code>), <code>Error</code> for an incomplete answer, or <code>-</code> when there was no MES result.</td></tr>
+                <tr><td>Result</td><td>Raw result text from the MES (<code>Passed</code>, <code>Failed</code>, <code>RequestFailed</code>), <code>Error</code> for an incomplete answer, or <code>-</code> when there was no MES result. The Monitoring UI displays <code>RequestFailed</code> as <code>Requestfailed</code>.</td></tr>
                 <tr><td>Status</td><td>Final state of the transaction (see below). The Result filter works on this column.</td></tr>
                 <tr><td>Message</td><td>MES message or technical message, or <code>-</code>.</td></tr>
                 <tr><td>Transaction ID</td><td>Unique ID of the attempt.</td></tr>

@@ -89,7 +89,7 @@
                 <tr><td><strong>Held</strong> with "…RequestID mismatch…", "…identifier does not match…" or "Expected ValidateUnitsResponse but received…"</td><td>MES answer does not belong to this request.</td><td>Report to the MES team with the transaction ID.</td></tr>
                 <tr><td><strong>Held</strong> – "IPC-CFX service was busy; the request was not sent."</td><td>A second PCB was scanned while a request was still running.</td><td>Rescan. If frequent, check MES response time.</td></tr>
                 <tr><td>Frequent <strong>Timeout</strong>.</td><td>MES slow or not answering; codec mismatch (Raw vs GZIP); wrong target handle.</td><td>Confirm codec and handles with the MES team. Increase <strong>Request/reply timeout</strong> only if the MES is known to be slow.</td></tr>
-                <tr><td><strong>Requestfailed</strong>.</td><td>MES could not execute the request (e.g. unknown unit, MES error).</td><td>Check the remark and MES records for this barcode.</td></tr>
+                <tr><td><strong>Requestfailed</strong> (Monitoring UI label for MES result <code>RequestFailed</code>).</td><td>MES could not execute the request (e.g. unknown unit, MES error).</td><td>Check the remark and MES records for this barcode.</td></tr>
                 <tr><td><strong>Failed</strong>.</td><td>MES decision: route or status of this unit not OK.</td><td>Follow the reject procedure; the MES remark tells why.</td></tr>
                 <tr><td><strong>Error</strong> – "Malformed or incomplete ValidateUnitsResponse received."</td><td>MES answer lacks required fields.</td><td>Report to the MES team; rescan.</td></tr>
               </tbody>
