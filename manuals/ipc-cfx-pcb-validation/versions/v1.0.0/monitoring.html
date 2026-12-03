@@ -174,7 +174,7 @@
                 <tr><td><span class="status good">Pending</span></td><td>Green</td><td>Request sent, waiting for the MES.</td></tr>
                 <tr><td><span class="status good">Passed</span></td><td>Green</td><td>MES accepted the PCB; it will be released when downstream is ready.</td></tr>
                 <tr><td><span class="status bad">Failed</span></td><td>Red</td><td>MES rejected the PCB (route / status validation). Fail Output HIGH.</td></tr>
-                <tr><td><span class="status bad">Requestfailed</span></td><td>Red</td><td>MES could not execute the request. Treated as failed; Fail Output HIGH. Other MES result texts are shown the same way.</td></tr>
+                <tr><td><span class="status bad">Requestfailed</span></td><td>Red</td><td>UI label for the MES result <code>RequestFailed</code>. The MES could not execute the request; it is treated as failed and Fail Output goes HIGH. Other MES result texts are shown the same way.</td></tr>
                 <tr><td><span class="status bad">Timeout</span></td><td>Red</td><td>No MES answer in time. Fail Output HIGH.</td></tr>
                 <tr><td><span class="status bad">Invalidated</span></td><td>Red</td><td>Transaction cancelled for safety: PCB removed, barcode changed or presence input fault.</td></tr>
                 <tr><td><span class="status bad">Error</span></td><td>Red</td><td>MES answer incomplete.</td></tr>
